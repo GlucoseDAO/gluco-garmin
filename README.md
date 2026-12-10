@@ -14,6 +14,15 @@ display alarm state where it fits.
 
 Not a medical device.
 
+## Screenshots
+
+Simulator captures with the built-in demo, so every value is synthetic. More devices and surfaces follow in
+[docs/images/screenshots](docs/images/screenshots/README.md).
+
+| fēnix 7 (260 × 260), demo |
+|---|
+| ![Gluco Garmin on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 3 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) |
+
 ## Build on Linux
 
 1. Install Connect IQ SDK 9.3.1 and a Java runtime (Garmin's command-line guide

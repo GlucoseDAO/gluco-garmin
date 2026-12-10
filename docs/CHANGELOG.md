@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- README shows the fenix7 demo screenshot; screenshots are kept as JPG.
+
 - Screenshots: the fenix7 glance in demo, from the simulator, committed under
   `docs/images/screenshots/` with how it was made.
 - First compile: the watch app and the data field build for all six targets with SDK 9.3.1. Fixed: a
