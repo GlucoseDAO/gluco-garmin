@@ -69,7 +69,9 @@ replays every step of `state.json`. It loads message vectors one at a time
 and loads the state replay as a single resource. The watch and field build
 files omit both the fixtures and the test source. The second script opens the
 built watch app, captures the simulator window to `bin/gluco-DEVICE.png`, and
-exits. On a fresh simulator install the watch app displays Demo. Each script
+exits. On a fresh simulator install the watch app displays Demo. Committed
+captures, and how they were made, are in
+[docs/images/screenshots](docs/images/screenshots/README.md). Each script
 accepts `--help`.
 
 When device profiles are available, build both release projects and run the test

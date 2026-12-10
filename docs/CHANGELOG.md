@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Screenshots: the fenix7 glance in demo, from the simulator, committed under
+  `docs/images/screenshots/` with how it was made.
 - First compile: the watch app and the data field build for all six targets with SDK 9.3.1. Fixed: a
   missing `Toybox.Lang` import (`GlucoInput.mc`, `LogicTests.mc`), the `getInitialView` and
   `getGlanceView` return types the SDK declares, and the field's manifest now carries the Background
