@@ -9,15 +9,22 @@ untracked, because this notes file is public. Read it first on that machine.
 
 ## Plan order
 
-RM4 (the other five targets) and RM5 (the full-app screenshot and the blank data field) come first: the owner
-asked for screenshots. Then RM8, RM9, RM11 and RM12.
+RM5 first, as the owner asked for screenshots: the field showing a reading (Simulation > Phone App Message),
+the forecast graph's faintness, then the other five targets. Then RM4 (tests on the other targets), RM8,
+RM9, RM11 and RM12.
 
 ## What ran where
 
 - Compiled: the app and the field, all six targets (2026-12-10).
-- Simulator: SDK tests 12/12 on fenix7. Screenshots on fenix7: the glance in demo (fine), the data field
-  blank (open, RM5).
+- Simulator, fenix7: SDK tests 12/12, and screenshots of the glance, the full app and the field (in
+  README).
 - Watch: nothing yet.
+
+## Inherited from the onboarding session (2026-12-10)
+
+It is closed; everything open is this seat's. It left the SDK manager CLI, logged in as the owner, and
+`imagemagick` and `xdotool` in `~/.pixi/bin` (unused). Kit issues it filed: #1086 (the adoption retro),
+#1087 (the refused punch-in), #1095 (two sessions in one clone; this seat commented).
 
 ## The owner's steps
 
