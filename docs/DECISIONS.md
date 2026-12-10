@@ -15,3 +15,12 @@ Its grant includes pushing `main` as a fast-forward, as the Android repository's
 is open to the organisation's people at the standing the desk gives one who joins, since the seat
 works on synthetic demo data, not one person's records. `AGENTS.md` stays the rules file; the kit's
 `CLAUDE.md` template was not laid.
+
+## D2 — The lead follows GlucoPhone's releases and shares the Wear OS watch requirements (2026-12-10)
+
+The owner: the lead "has to be compatible with latest glucophone releases and it should share the same
+requirements to the watch with wearos". The lead is woken by the Android repository's lead and
+correspondence seats, and watches its tags and its spec's commits. The spec's W1 to W13 hold for the
+Garmin app as for Wear OS; a requirement Garmin cannot meet is a spec change proposed there. Rejected:
+a Garmin-only requirement list here, which would drift from the Wear OS app's. Landing goes straight to
+`main`: "push to main, no prs".

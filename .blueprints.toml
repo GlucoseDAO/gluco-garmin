@@ -7,8 +7,10 @@ id = "gluco-garmin"
 # The lead (docs/seats/LEAD.md): owns the plan, builds the watch app, follows the Android repository's
 # watch-link spec.
 [seat.lead]
-# The desk's secretary relays the owner's answers; the Android repository's lead owns the spec.
-wake_from = "*/secretary glucowatch/lead"
+# The desk's secretary relays the owner's answers. The Android repository (GlucoPhone and the Wear OS app)
+# owns the watch-link spec: its lead for the spec and the phone adapter, its correspondence seat for
+# GlucoPhone's releases and their upstreams.
+wake_from = "*/secretary glucowatch/lead glucowatch/correspondence"
 wake_people = "gluco-garmin"
 
 [seat.lead.zulip]
@@ -19,3 +21,12 @@ cmd = "sh kit:bin/py.sh kit:classes/lead/plan-watch.py"
 
 [seat.lead.watch.desk]
 cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py gluco-garmin lead"
+
+# GlucoPhone's releases: the Android repository's tags, read through a remote named glucowatch in the clone
+# (git remote add glucowatch https://github.com/GlucoseDAO/glucowatch.git, once per clone).
+[seat.lead.watch.glucophone]
+cmd = "sh kit:drivers/git/watch-remote.sh --remote glucowatch --tags"
+
+# The shared watch requirements: a commit on the Android repository's trunk that changes the spec or its vectors.
+[seat.lead.watch.spec]
+cmd = "sh kit:drivers/git/watch-remote.sh --remote glucowatch --path docs/watch-link.md --path docs/watch-link-vectors"

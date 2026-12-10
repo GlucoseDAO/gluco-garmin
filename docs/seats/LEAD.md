@@ -44,8 +44,13 @@ profiles and the developer key are on this machine, and how the display is provi
 - `docs/ROADMAP.md`, read against what exists; the watcher `plan` names an item with no state or
   owner, a date come, a blocked item with no desk question, a desk question answered.
 - The watcher `desk`: the owner's answer to a question this seat filed on the desk.
-- **The Android repository's lead** (`glucowatch/lead`, the GlucoPhone side): a change to the watch
-  link, a new spec version, or the state of GlucoPhone's Garmin adapter (`docs/phone-adapter.md`).
+- **The Android repository's seats** (GlucoseDAO/glucowatch, where GlucoPhone and the Wear OS app
+  live): its lead (`glucowatch/lead`) for a change to the watch link, a new spec version, or the state
+  of GlucoPhone's Garmin adapter (`docs/phone-adapter.md`); its correspondence seat
+  (`glucowatch/correspondence`) for a GlucoPhone release and what it changes for the watches.
+- The watcher `glucophone`: a new tag on the Android repository, which is a GlucoPhone release.
+- The watcher `spec`: a commit on the Android repository's trunk that changes `docs/watch-link.md` or
+  its vectors.
 
 ## Starting
 
@@ -57,6 +62,17 @@ profiles and the developer key are on this machine, and how the display is provi
 ## Steps
 
 The role's steps, with this repository's facts:
+
+- **Compatible with the latest GlucoPhone release, and the same watch requirements as Wear OS.**
+  The owner, 2026-12-10: it "has to be compatible with latest glucophone releases and it should share
+  the same requirements to the watch with wearos". The requirements are the spec's W1 to W13, one set
+  for every watch: the Garmin app meets each one the Wear OS app meets, or the gap is a roadmap item
+  and is said in `docs/WATCH_LINK.md`'s status. A requirement that cannot hold on Garmin (an API the
+  SDK lacks, a size limit) is proposed to the Android repository's lead as a change to the spec, with
+  the SDK fact from `docs/garmin-facts.md`, never kept as a private difference here. On each GlucoPhone
+  release (the watcher `glucophone`), read what it changed on the wire against `SPEC_VERSION`, sync
+  if the spec moved, run the shared vectors, and say in `#gluco-garmin` whether this app is compatible
+  with that release.
 
 - **Building:** a worktree per item on a `build/<item>` branch cut from `origin/main` (`bin/wt.sh` of
   the kit), merged into `main` as a fast-forward once its checks pass, and pushed.
