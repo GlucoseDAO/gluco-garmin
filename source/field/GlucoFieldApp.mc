@@ -45,39 +45,39 @@ class GlucoFieldApp extends Application.AppBase {
 
 class GlucoField extends WatchUi.DataField {
     private var _app;
-    private var _snapshot;
+    private var _state;
     private var _nextRead = 0l;
 
     function initialize(app) {
         DataField.initialize();
         _app = app;
-        _snapshot = WatchState.snapshot();
+        _state = WatchState.load();
     }
 
     function compute(info as Activity.Info) as Void {
         _app.tick();
         var now = WatchState.nowMs();
         if (now >= _nextRead || now < _nextRead - 5000) {
-            _snapshot = WatchState.snapshot();
+            _state = WatchState.load();
             _nextRead = now + 5000;
         }
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var now = WatchState.nowMs();
-        var snapshot = _snapshot;
+        var snapshot = WatchState.snapshotOf(_state);
+        var reading = GlucoseLogic.shownReading(snapshot, now);
         var width = dc.getWidth();
         var height = dc.getHeight();
         var font = Graphics.FONT_XTINY;
         var fontHeight = dc.getFontHeight(font);
         GlucoseDisplay.clear(dc);
-        if (snapshot == null || snapshot["reading"] == null || now < snapshot["reading"]["t_ms"]) {
+        if (reading == null) {
             GlucoseDisplay.centered(dc, width / 2, height / 2, font,
                 GlucoseLogic.status(snapshot, now), GlucoseLogic.GREY);
             return;
         }
 
-        var reading = snapshot["reading"];
         var unit = LinkLogic.settingsOf(snapshot)["unit"];
         var metric = GlucoseLogic.formatValue(reading["mgdl"], unit) + " " + unit;
         var age = GlucoseDisplay.ageStatus(snapshot, now);
@@ -101,10 +101,10 @@ class GlucoField extends WatchUi.DataField {
         GlucoseDisplay.trend(dc, (width + metricWidth) / 2, y, 10, reading["trend"], color);
         GlucoseDisplay.centered(dc, width / 2, threeRows ? height / 2 : height * 3 / 4, font,
             age, GlucoseLogic.GREY);
-        var alarm = LinkLogic.activeAlarm(snapshot, now);
+        var alarm = WatchState.currentAlarm(_state, now);
         if (threeRows && alarm != null) {
             GlucoseDisplay.centered(dc, width / 2, height * 5 / 6, font,
-                AlarmLogic.label(snapshot, now, [], true),
+                AlarmLogic.label(alarm, true),
                 alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE);
         }
     }

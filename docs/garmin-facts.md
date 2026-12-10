@@ -16,7 +16,7 @@ redirect to the local guides under `doc/docs`. See `CoreTopics.html`,
 | A glance uses `AppBase.getGlanceView()` and `WatchUi.GlanceView` from API 3.1.0. On API 4.0+ apps and widgets need a glance implementation to appear in the list. A glance has a bounded drawing context. The system can suspend it, and some devices ignore its `requestUpdate()` | Build it in the same watch app. Read storage and recompute age on every redraw. The foreground timer is only in the open watch app | `doc/docs/Core_Topics/Glances.html`, `doc/Toybox/WatchUi/GlanceView.html`, `doc/Toybox/Application/AppBase.html`, `doc/docs/Monkey_C/Annotations.html` |
 | Device apps and audio content providers can publish up to four complications at API 4.2.0 by declaring resources and the ComplicationPublisher permission. Watch faces can subscribe with ComplicationSubscriber. The SDK lists all six selected devices for the Complications module. A complication consumer controls rendering | A publisher could publish data received by the watch app. The chosen data field controls its own age and styling inside an activity | `doc/docs/Core_Topics/Complications.html`, `doc/Toybox/Complications.html`, `bin/projectInfo.xml`, `bin/resources.xsd`, `samples/ConfigurableWatchFace/source/ConfigurationWatchFaceView.mc` |
 | Data fields have activity-specific bounds and obscured edges in some layouts. A complex data field gets activity info about once per second through `compute()` | Draw only age-bearing values in fields with space for them. The field has its own app ID and storage. It can receive a separate copy of the snapshot while running | `doc/Toybox/WatchUi/DataField.html`, `doc/docs/Device_Reference/fr265.html`, `bin/templates/datafield/complex/source/View.mc`, `samples/SimpleDataField/source/SimpleDataFieldView.mc` |
-| Persistent `Application.Storage` is API 2.4.0. The total object store limit varies by device. Each stored value is limited to 32 KB. Background access requires API 3.2.0 support. Cross-instance changes can call `onStorageChanged()` from API 3.2.0 | Store bounded latest snapshots using string keys. Keep separate foreground and background write slots and read the newest | `doc/Toybox/Application/Storage.html`, `doc/Toybox/Application/AppBase.html`, `doc/docs/Core_Topics/Persisting_Data.html`, `samples/ApplicationStorage/source/ApplicationStorage.mc` |
+| Persistent `Application.Storage` is API 2.4.0. The total object store limit varies by device. Each stored value is limited to 32 KB. Background access requires API 3.2.0 support. Cross-instance changes can call `onStorageChanged()` from API 3.2.0 | Store each writer’s latest snapshot and accepted alarm IDs together. Keep separate foreground and background slots and select the newest snapshot by send time. Store foreground alarm actions separately | `doc/Toybox/Application/Storage.html`, `doc/Toybox/Application/AppBase.html`, `doc/docs/Core_Topics/Persisting_Data.html`, `samples/ApplicationStorage/source/ApplicationStorage.mc` |
 
 ## Targets and sensors
 
@@ -66,6 +66,49 @@ collect live sensor samples.
 - Core validation uses the APIs in `doc/Toybox/Lang/Dictionary.html`,
   `doc/Toybox/Lang/Array.html`, `doc/Toybox/Lang/String.html`,
   `doc/Toybox/Lang/Char.html`, and the numeric pages in `doc/Toybox/Lang/`.
+  Native dictionaries use `Number` or `Long` for integer fields. Schema-valid
+  absolute times are stored as `Long` and checked against the clock when
+  applying a snapshot. Numeric strings, `Float` and `Double` are rejected for
+  integer fields. The sender measures compact JSON with
+  `String.toUtf8Array().size()`. Snapshot trimming takes the sender's compact
+  encoder through `Lang.Method.invoke()` and keeps point prefixes using
+  `Array.slice()` with an exclusive end index. See
+  `doc/Toybox/Lang/Method.html` and `doc/docs/Monkey_C/Functions.html`.
+
+## JSON vector resources
+
+The SDK supports `<jsonData id="…" filename="…" />` and loads each resource
+with `WatchUi.loadResource(Rez.JsonData.<id>)`. See
+`doc/docs/Core_Topics/Resources.html`, `doc/Toybox/WatchUi.html`, and
+`samples/JsonDataResources/resources/jsonData/jsonResources.xml` and
+`samples/JsonDataResources/source/JsonDataResourcesView.mc`.
+`test.jungle` adds the fixture and test directories via `base.resourcePath`
+and `base.sourcePath`. The release jungles omit those directories. See
+`doc/docs/Reference_Guides/Jungle_Reference.html`.
+
+An offline check using SDK 9.3.1's `bin/monkeybrains.jar` JSON resource writer
+and serializer round-tripped all 68 records. It preserved `1760000600001`
+and `253402300800000` as exact Longs. The SDK writer can store a decimal as
+32-bit `Float` when its conversion differs by less than `0.00001`, so a
+resource can lose fractional precision. The decimal glucose fixture remains
+floating point and `1e309` becomes a Double infinity for the finite-range
+check. The fixtures remain byte-for-byte copies of the Android JSON. The
+largest serialized record is the 14-step replay at 3,244 bytes. The test
+runner loads each message individually and uses the foreground watch app's
+786,432-byte execution budget. Resource loading and peak runtime memory
+still need verification in the simulator.
+
+Alarm history is scoped to the installed app's paired session. The documented
+`PhoneAppMessage` provides a payload and no peer identifier, so a phone re-pair
+with the same app storage needs separate hardware verification. See
+`doc/Toybox/Communications/PhoneAppMessage.html` and
+`doc/Toybox/Communications/Message.html`.
+
+The persistent histories grow with distinct alarm IDs. The SDK's 32 KB limit
+per stored value and device-specific total store limit still apply. The two
+snapshot slots guard against an older write overwriting the highest send time.
+Delivery overlap and storage behavior during foreground/background handoff
+still need hardware verification.
 
 ## Tools
 

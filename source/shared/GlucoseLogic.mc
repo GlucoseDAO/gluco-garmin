@@ -16,10 +16,22 @@ module GlucoseLogic {
             now - reading["t_ms"] <= LinkLogic.FRESH_MS;
     }
 
+    function shownReading(snapshot, now) {
+        var reading = snapshot == null ? null : snapshot["reading"];
+        return reading != null && reading["t_ms"] <= now ? reading : null;
+    }
+
+    function ageMinutes(reading, now) {
+        return reading == null || reading["t_ms"] > now ? null : (now - reading["t_ms"]) / 60000l;
+    }
+
+    function isStale(reading, now) {
+        return reading != null && now - reading["t_ms"] > LinkLogic.FRESH_MS;
+    }
+
     function ageLabel(reading, now) {
-        var elapsed = now - reading["t_ms"];
-        if (elapsed < 0) { return "Check clock"; }
-        var minutes = (elapsed / 60000).toNumber();
+        var minutes = ageMinutes(reading, now);
+        if (minutes == null) { return "Check clock"; }
         if (minutes < 1) { return "now"; }
         if (minutes < 60) { return minutes.toString() + " min"; }
         if (minutes < 1440) { return (minutes / 60).toString() + " h"; }
@@ -30,7 +42,7 @@ module GlucoseLogic {
         if (snapshot == null) { return "Waiting for phone"; }
         var reading = snapshot["reading"];
         if (reading != null && now < reading["t_ms"]) { return "Check clock"; }
-        if (reading != null && !isFresh(reading, now)) { return "Stale"; }
+        if (isStale(reading, now)) { return "Stale"; }
         if (snapshot["source_state"].equals("error")) { return "Source error"; }
         if (snapshot["source_state"].equals("unavailable")) { return "Source unavailable"; }
         if (reading == null) { return "No reading"; }

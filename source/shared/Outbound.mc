@@ -22,7 +22,7 @@ class LinkSender extends Communications.ConnectionListener {
     }
 
     function send(data) {
-        if (_busy) {
+        if (_busy || !WatchMessageRules.valid(data)) {
             return false;
         }
         try {

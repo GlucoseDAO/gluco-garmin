@@ -30,7 +30,9 @@ class GlucoView extends WatchUi.View {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var now = WatchState.nowMs();
-        var snapshot = WatchState.demoEnabled() ? DemoData.snapshot(now) : WatchState.snapshot();
+        var state = WatchState.demoEnabled() ? null : WatchState.load();
+        var snapshot = state == null ? DemoData.snapshot(now) : WatchState.snapshotOf(state);
+        var reading = GlucoseLogic.shownReading(snapshot, now);
         GlucoseDisplay.clear(dc);
         if (!_rendered) {
             _rendered = true;
@@ -42,13 +44,12 @@ class GlucoView extends WatchUi.View {
         var demo = LinkLogic.isDemo(snapshot);
         GlucoseDisplay.centered(dc, center, height * 16 / 100, Graphics.FONT_SMALL,
             demo ? "Glucose / Demo" : "Glucose", GlucoseLogic.WHITE);
-        if (snapshot == null || snapshot["reading"] == null || now < snapshot["reading"]["t_ms"]) {
+        if (reading == null) {
             GlucoseDisplay.centered(dc, center, height * 44 / 100, Graphics.FONT_SMALL,
                 GlucoseLogic.status(snapshot, now), GlucoseLogic.GREY);
             return;
         }
 
-        var reading = snapshot["reading"];
         var unit = LinkLogic.settingsOf(snapshot)["unit"];
         var value = GlucoseLogic.formatValue(reading["mgdl"], unit);
         var color = GlucoseLogic.readingColor(reading, now);
@@ -65,15 +66,13 @@ class GlucoView extends WatchUi.View {
         GlucoseDisplay.centered(dc, center, height * 70 / 100, Graphics.FONT_XTINY,
             plotted ? "Forecast +" + snapshot["forecast"]["horizon_min"].toString() + " min" :
                 "No forecast", GlucoseLogic.GREY);
-        var pending = _app.pendingAcks();
-        var alarm = LinkLogic.activeAlarm(snapshot, now);
+        var alarm = state == null ? null : WatchState.currentAlarm(state, now);
         GlucoseDisplay.centered(dc, center, height * 79 / 100, Graphics.FONT_XTINY,
-            AlarmLogic.label(snapshot, now, pending, false), alarm == null ?
+            AlarmLogic.label(alarm, false), alarm == null ?
                 GlucoseLogic.GREY : (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
-        if (alarm != null && !AlarmLogic.isAcknowledged(alarm, snapshot["source"], pending)) {
+        if (alarm != null && !alarm["acknowledged"]) {
             GlucoseDisplay.centered(dc, center, height * 87 / 100, Graphics.FONT_XTINY,
-                pending.size() < LinkLogic.ACK_LIMIT ? "Select to acknowledge" : "Ack queue full",
-                GlucoseLogic.WHITE);
+                "Select to acknowledge", GlucoseLogic.WHITE);
         }
     }
 }
@@ -86,18 +85,19 @@ class GlucoGlance extends WatchUi.GlanceView {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var now = WatchState.nowMs();
-        var snapshot = WatchState.demoEnabled() ? DemoData.snapshot(now) : WatchState.snapshot();
+        var state = WatchState.demoEnabled() ? null : WatchState.load();
+        var snapshot = state == null ? DemoData.snapshot(now) : WatchState.snapshotOf(state);
+        var reading = GlucoseLogic.shownReading(snapshot, now);
         GlucoseDisplay.clear(dc);
         var width = dc.getWidth();
         var height = dc.getHeight();
         var font = Graphics.FONT_XTINY;
-        if (snapshot == null || snapshot["reading"] == null || now < snapshot["reading"]["t_ms"]) {
+        if (reading == null) {
             GlucoseDisplay.centered(dc, width / 2, height / 2, font,
                 GlucoseLogic.status(snapshot, now), GlucoseLogic.GREY);
             return;
         }
 
-        var reading = snapshot["reading"];
         var unit = LinkLogic.settingsOf(snapshot)["unit"];
         var value = GlucoseLogic.formatValue(reading["mgdl"], unit) + " " + unit;
         var age = GlucoseDisplay.ageStatus(snapshot, now);
@@ -113,14 +113,13 @@ class GlucoGlance extends WatchUi.GlanceView {
             return;
         }
 
-        var pending = WatchState.read("alarms.pending.v1");
-        if (pending == null) { pending = []; }
-        var alarm = AlarmLogic.label(snapshot, now, pending, true);
+        var alarm = state == null ? null : WatchState.currentAlarm(state, now);
+        var alarmLabel = AlarmLogic.label(alarm, true);
         var threeRows = height >= fontHeight * 3;
         var graphWidth = width / 4;
         var canPlot = threeRows &&
             dc.getTextWidthInPixels(age, font) + 8 < width - graphWidth &&
-            dc.getTextWidthInPixels(alarm, font) + 8 < width - graphWidth &&
+            dc.getTextWidthInPixels(alarmLabel, font) + 8 < width - graphWidth &&
             metricWidth + 8 < width - graphWidth;
         var columnWidth = canPlot ? width - graphWidth : width;
         var color = GlucoseLogic.readingColor(reading, now);
@@ -131,10 +130,9 @@ class GlucoGlance extends WatchUi.GlanceView {
         GlucoseDisplay.centered(dc, columnWidth / 2,
             threeRows ? height / 2 : height * 3 / 4, font, age, GlucoseLogic.GREY);
         if (threeRows) {
-            var active = LinkLogic.activeAlarm(snapshot, now);
-            GlucoseDisplay.centered(dc, columnWidth / 2, height * 5 / 6, font, alarm,
-                active == null ? GlucoseLogic.GREY :
-                    (active["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
+            GlucoseDisplay.centered(dc, columnWidth / 2, height * 5 / 6, font, alarmLabel,
+                alarm == null ? GlucoseLogic.GREY :
+                    (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
         }
         if (canPlot) {
             GlucoseDisplay.graph(dc, snapshot, now, columnWidth + 2, height / 4,

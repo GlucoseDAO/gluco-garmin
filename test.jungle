@@ -1,0 +1,3 @@
+project.manifest = manifest.xml
+base.sourcePath = source/shared;source/watch;test/source
+base.resourcePath = resources;docs/watch-link-vectors

@@ -27,8 +27,8 @@ module GlucoseDisplay {
 
     function ageStatus(snapshot, now) {
         var status = shortStatus(snapshot, now);
-        var reading = snapshot["reading"];
-        if (reading == null || now < reading["t_ms"]) { return status; }
+        var reading = GlucoseLogic.shownReading(snapshot, now);
+        if (reading == null) { return status; }
         var age = GlucoseLogic.ageLabel(reading, now);
         return status.length() == 0 ? age : age + " - " + status;
     }

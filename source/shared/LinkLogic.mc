@@ -10,6 +10,10 @@ module LinkLogic {
     const MAX_FORECAST_POINTS = 24;
     const ACK_LIMIT = 8;
 
+    function isInteger(value) {
+        return value instanceof Lang.Number || value instanceof Lang.Long;
+    }
+
     function envelope(message, kind) {
         return message instanceof Lang.Dictionary &&
             integer(message["v"], VERSION, VERSION) &&
@@ -17,13 +21,11 @@ module LinkLogic {
     }
 
     function integer(value, low, high) {
-        return (value instanceof Lang.Number || value instanceof Lang.Long) &&
-            value >= low && value <= high;
+        return isInteger(value) && value >= low && value <= high;
     }
 
     function real(value, low, high) {
-        return (value instanceof Lang.Number || value instanceof Lang.Long ||
-            value instanceof Lang.Float || value instanceof Lang.Double) &&
+        return (isInteger(value) || value instanceof Lang.Float || value instanceof Lang.Double) &&
             value >= low && value <= high;
     }
 
@@ -58,13 +60,13 @@ module LinkLogic {
         return integer(value, 1, MAX_TIME_MS);
     }
 
-    function decodeReading(reading, now) {
+    function decodeReading(reading) {
         if (!(reading instanceof Lang.Dictionary) ||
-            !validTime(reading["t_ms"]) || reading["t_ms"] > now + FUTURE_SKEW_MS ||
+            !validTime(reading["t_ms"]) ||
             !integer(reading["mgdl"], 20, 600) || !integer(reading["trend"], 0, 9)) {
             return null;
         }
-        return {"t_ms" => reading["t_ms"], "mgdl" => reading["mgdl"].toNumber(),
+        return {"t_ms" => reading["t_ms"].toLong(), "mgdl" => reading["mgdl"].toNumber(),
             "trend" => reading["trend"].toNumber()};
     }
 
@@ -92,7 +94,7 @@ module LinkLogic {
             return null;
         }
         var baseTime = reading["t_ms"];
-        var endTime = baseTime + forecast["horizon_min"] * 60000;
+        var endTime = baseTime + forecast["horizon_min"] * 60000l;
         var lastTime = baseTime;
         var cleanPoints = [];
         for (var i = 0; i < points.size(); i += 1) {
@@ -103,26 +105,26 @@ module LinkLogic {
                 !real(point["mgdl"], 20, 600)) {
                 return null;
             }
-            lastTime = point["t_ms"];
+            lastTime = point["t_ms"].toLong();
             cleanPoints.add({"t_ms" => lastTime, "mgdl" => point["mgdl"]});
         }
         return {"base_ms" => baseTime, "horizon_min" => forecast["horizon_min"],
             "model" => forecast["model"], "points" => cleanPoints};
     }
 
-    function decodeAlarm(alarm, reading, now) {
+    function decodeAlarm(alarm, reading) {
         if (!(alarm instanceof Lang.Dictionary) || reading == null ||
             !token(alarm["id"], 32) ||
             !oneOf(alarm["kind"], ["urgent_low", "falling_low", "high"]) ||
             !oneOf(alarm["level"], ["warning", "urgent"]) ||
-            !validTime(alarm["t_ms"]) || alarm["t_ms"] > now + FUTURE_SKEW_MS ||
+            !validTime(alarm["t_ms"]) ||
             !validTime(alarm["base_ms"]) || alarm["base_ms"] != reading["t_ms"] ||
             alarm["t_ms"] < alarm["base_ms"] ||
             !(alarm["acknowledged"] instanceof Lang.Boolean)) {
             return null;
         }
         return {"id" => alarm["id"], "kind" => alarm["kind"], "level" => alarm["level"],
-            "t_ms" => alarm["t_ms"], "base_ms" => alarm["base_ms"],
+            "t_ms" => alarm["t_ms"].toLong(), "base_ms" => reading["t_ms"],
             "acknowledged" => alarm["acknowledged"]};
     }
 
@@ -158,16 +160,16 @@ module LinkLogic {
     }
 
     // Only keep validated fields. This also keeps extension data out of storage.
-    function parseSnapshot(message, now) {
+    function parseSnapshot(message) {
         if (!envelope(message, "snapshot") || !validTime(message["sent_ms"]) ||
-            message["sent_ms"] > now + FUTURE_SKEW_MS || !token(message["source"], 64) ||
+            !token(message["source"], 64) ||
             !oneOf(message["source_state"], ["ok", "error", "unavailable", "demo"])) {
             return null;
         }
-        var clean = {"v" => VERSION, "type" => "snapshot", "sent_ms" => message["sent_ms"],
+        var clean = {"v" => VERSION, "type" => "snapshot", "sent_ms" => message["sent_ms"].toLong(),
             "source" => message["source"], "source_state" => message["source_state"]};
         if (message.hasKey("reading")) {
-            clean["reading"] = decodeReading(message["reading"], now);
+            clean["reading"] = decodeReading(message["reading"]);
             if (clean["reading"] == null) { return null; }
         }
         if (message.hasKey("settings")) {
@@ -179,7 +181,7 @@ module LinkLogic {
             if (clean["forecast"] == null) { return null; }
         }
         if (message.hasKey("alarm")) {
-            clean["alarm"] = decodeAlarm(message["alarm"], clean["reading"], now);
+            clean["alarm"] = decodeAlarm(message["alarm"], clean["reading"]);
             if (clean["alarm"] == null) { return null; }
         }
         if (message.hasKey("model_result")) {
@@ -200,22 +202,13 @@ module LinkLogic {
         return first;
     }
 
-    function accept(message, previous, now) {
-        var next = parseSnapshot(message, now);
-        if (next == null || previous == null) {
-            return next;
+    function copy(dictionary) {
+        var result = {};
+        var keys = dictionary.keys();
+        for (var i = 0; i < keys.size(); i += 1) {
+            result[keys[i]] = dictionary[keys[i]];
         }
-        if (next["sent_ms"] <= previous["sent_ms"]) {
-            return null;
-        }
-        if (next["source"].equals(previous["source"]) && previous["reading"] != null) {
-            if (next["reading"] == null) {
-                next["reading"] = previous["reading"];
-            } else if (next["reading"]["t_ms"] < previous["reading"]["t_ms"]) {
-                return null;
-            }
-        }
-        return next;
+        return result;
     }
 
     function settingsOf(snapshot) {
@@ -227,19 +220,6 @@ module LinkLogic {
 
     function isDemo(snapshot) {
         return snapshot != null && snapshot["source_state"].equals("demo");
-    }
-
-    function activeAlarm(snapshot, now) {
-        if (snapshot == null || !snapshot["source_state"].equals("ok") ||
-            !GlucoseLogic.isFresh(snapshot["reading"], now)) {
-            return null;
-        }
-        var alarm = snapshot["alarm"];
-        if (alarm == null || alarm["base_ms"] != snapshot["reading"]["t_ms"] ||
-            now < alarm["t_ms"] || now - alarm["t_ms"] > FRESH_MS) {
-            return null;
-        }
-        return alarm;
     }
 
     function forecastPoints(snapshot, now) {

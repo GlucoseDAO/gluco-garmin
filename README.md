@@ -6,10 +6,11 @@ shows the reading and age in a running activity. The watch app starts in
 labelled Demo mode with synthetic readings. Demo works without an account,
 a phone, or a network.
 
-**Status:** Source and tests are written. The project has yet to be compiled
-or run on a simulator or watch. GlucoPhone's Garmin adapter still needs to
-be implemented. The open watch app can vibrate for an active alarm. The
-glance and data field display alarm state where it fits.
+**Status** — The app and tests are written and syntax-checked with the Connect
+IQ SDK 9.3.1 parser. They have yet to be compiled for a device or run on a
+simulator or watch. GlucoPhone's Garmin adapter still needs to be implemented.
+The open watch app can vibrate for an active alarm. The glance and data field
+display alarm state where it fits.
 
 Not a medical device.
 
@@ -59,10 +60,22 @@ simulator first.
 ./scripts/sim.sh
 ```
 
-The test script compiles the watch project with `monkeyc -t` and runs it
-with `monkeydo -t`. The second script opens the built watch app, captures the
-simulator window to `bin/gluco-DEVICE.png`, and exits. On a fresh simulator
-install the watch app displays Demo. Each script accepts `--help`.
+The test script uses `test.jungle` to build with `monkeyc -t` and runs the
+suite with `monkeydo -t`. It checks every shared valid and invalid message and
+replays every step of `state.json`. It loads message vectors one at a time
+and loads the state replay as a single resource. The watch and field build
+files omit both the fixtures and the test source. The second script opens the
+built watch app, captures the simulator window to `bin/gluco-DEVICE.png`, and
+exits. On a fresh simulator install the watch app displays Demo. Each script
+accepts `--help`.
+
+When device profiles are available, build both release projects and run the test
+suite on `fenix7`, the smallest target at 260 × 260. Inspect the watch app,
+glance, and smallest activity field for clipped unit, age, and alarm text.
+Check forecast layout in the app and glance. On hardware, check that native
+Mobile SDK dictionaries preserve millisecond Longs and that foreground and
+background deliveries preserve snapshot order and alarm receipts across source
+switches and restarts. Record simulator and hardware results separately.
 
 For an interactive session, start `"$CIQ_SDK/bin/connectiq"` and run
 `"$CIQ_SDK/bin/monkeydo" "bin/gluco-${CIQ_DEVICE}.prg" "$CIQ_DEVICE"` in
@@ -70,6 +83,21 @@ another terminal. The
 [phone adapter guide](docs/phone-adapter.md#simulator-message-test) describes
 how to inject a synthetic phone snapshot over the SDK's Android Debug Bridge
 transport.
+
+## Sync the watch-link spec
+
+After the Android spec change has been reviewed, run this against the local
+Android checkout. The script uses Python 3 and checks the version heading
+against `SPEC_VERSION` before updating the copy.
+
+```bash
+./scripts/sync_spec.sh /path/to/glucowatch
+```
+
+This copies the spec and synthetic JSON vectors, then regenerates the resource
+index and test catalog. The JSON is unchanged. SDK 9.3.1 preserves the vector
+millisecond integers as `Lang.Long`. Decimal resources can be rounded to
+`Lang.Float`. See [Garmin facts](docs/garmin-facts.md#json-vector-resources).
 
 ## Install on your watch
 

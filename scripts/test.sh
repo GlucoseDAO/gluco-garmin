@@ -15,7 +15,7 @@ check_key "${2:-${CIQ_KEY:-}}"
 under_display "$project_root/scripts/test.sh" "$sdk" "$key" "$device"
 need java
 prg="$project_root/bin/gluco-test-${device}.prg"
-compile monkey.jungle "$device" "$prg" -t
+compile test.jungle "$device" "$prg" -t
 sim_log="$project_root/bin/test-${device}-sim.log"
 test_log="$project_root/bin/test-${device}.log"
 start_simulator

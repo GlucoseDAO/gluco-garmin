@@ -9,12 +9,12 @@ class GlucoInput extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() as Boolean {
-        var now = WatchState.nowMs();
-        var snapshot = WatchState.demoEnabled() ? null : WatchState.snapshot();
-        var alarm = LinkLogic.activeAlarm(snapshot, now);
-        if (alarm != null && !AlarmLogic.isAcknowledged(alarm, snapshot["source"], _app.pendingAcks())) {
-            _app.acknowledge();
-            return true;
+        if (!WatchState.demoEnabled()) {
+            var alarm = WatchState.currentAlarm(WatchState.load(), WatchState.nowMs());
+            if (alarm != null && !alarm["acknowledged"]) {
+                _app.acknowledge(alarm["id"]);
+                return true;
+            }
         }
         return onMenu();
     }

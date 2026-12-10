@@ -93,11 +93,12 @@ Check the returned status in `onMessageStatus()`.
 
 Start with a compact JSON budget of **2,048 bytes**. This is the advertised
 project limit. Keep the reading and settings first, then an active alarm and
-ack receipts. Remove optional scalar results or forecast points if needed.
-When thinning a forecast preserve the first point and time order. Test each
-firmware's native serializer separately, including worst-case nested maps and
-stale data. The local SDK does not give a numeric native message or mailbox
-limit. If the SDK refuses a payload, retry a smaller snapshot.
+ack receipts. Drop forecast points from the end until one remains, then drop
+the scalar model result, then the forecast. Skip the send if the remaining
+snapshot exceeds the smaller logical budget. Apply the same order if the native
+SDK requires a smaller payload. Test each firmware's native serializer with
+worst-case nested maps and stale data. The local SDK does not give a numeric
+native message or mailbox limit.
 
 Keep one send in flight per app ID. As adapter defaults, allow two seconds
 between sends to the same watch, then back off failed attempts by 15, 30 and

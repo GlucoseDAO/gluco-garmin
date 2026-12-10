@@ -8,9 +8,6 @@ import Toybox.WatchUi;
 
 (:background, :glance)
 class GlucoApp extends Application.AppBase {
-    const PENDING_ACKS = "alarms.pending.v1";
-    const LAST_PROMPT = "alarms.lastPrompt.v1";
-
     private var _sender;
     private var _shown = false;
     private var _requestNeeded = true;
@@ -81,18 +78,15 @@ class GlucoApp extends Application.AppBase {
         if (!_shown || WatchState.demoEnabled()) { return; }
         if (_sender.takeRequestFailure()) { _requestNeeded = true; }
         var now = WatchState.nowMs();
-        var snapshot = WatchState.snapshot();
-        var pending = pendingAcks();
-        var remaining = AlarmLogic.afterReceipts(pending, snapshot);
-        if (remaining.size() < pending.size() && WatchState.write(PENDING_ACKS, remaining)) {
-            pending = remaining;
-        }
-        var lastPrompt = WatchState.read(LAST_PROMPT);
-        if (AlarmLogic.shouldPrompt(snapshot, now, pending, lastPrompt)) {
-            var prompt = {"source" => snapshot["source"], "alarm_id" => snapshot["alarm"]["id"]};
-            if (WatchState.write(LAST_PROMPT, prompt) && (Attention has :vibrate)) {
+        var state = WatchState.load();
+        var pending = WatchState.pendingAcks(state);
+        var prompt = WatchState.takeAlarmPrompt(state, now);
+        if (prompt != null) {
+            if (WatchState.write(WatchState.ACTIONS, prompt) && (Attention has :vibrate)) {
                 Attention.vibrate([new Attention.VibeProfile(80, 600)]);
             }
+        } else if (pending.size() < state["actions"]["pending"].size()) {
+            WatchState.write(WatchState.ACTIONS, {"pending" => pending, "prompted" => state["actions"]["prompted"]});
         }
         if (now >= _lastSend && now - _lastSend < 60000) { return; }
         if (_requestNeeded) {
@@ -109,22 +103,13 @@ class GlucoApp extends Application.AppBase {
         }
     }
 
-    function pendingAcks() {
-        var pending = WatchState.read(PENDING_ACKS);
-        return pending == null ? [] : pending;
-    }
-
-    function acknowledge() {
+    function acknowledge(id) {
         if (WatchState.demoEnabled()) { return; }
-        var pending = pendingAcks();
-        var ack = AlarmLogic.queue(WatchState.snapshot(), WatchState.nowMs(), pending);
-        if (ack != null) {
-            pending.add(ack);
-            if (WatchState.write(PENDING_ACKS, pending)) {
-                _ackIndex = pending.size() - 1;
-                _lastSend = 0l;
-                tick();
-            }
+        var actions = WatchState.acknowledgeAlarm(WatchState.load(), id, WatchState.nowMs(), true);
+        if (actions != null && WatchState.write(WatchState.ACTIONS, actions)) {
+            _ackIndex = actions["pending"].size() - 1;
+            _lastSend = 0l;
+            tick();
         }
     }
 
