@@ -87,7 +87,7 @@ transport.
 ## Sync the watch-link spec
 
 After the Android spec change has been reviewed, run this against the local
-Android checkout. The script uses Python 3 and checks the version heading
+Android checkout. The script runs Python through uv and checks the version heading
 against `SPEC_VERSION` before updating the copy.
 
 ```bash

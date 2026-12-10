@@ -14,8 +14,8 @@ version=$(sed -n 's/^# Watch link, version \([0-9][0-9]*\)$/\1/p' "$spec")
 [[ $pin =~ ^[0-9]+$ && $version == "$pin" ]] ||
     die "Android spec version '${version:-missing}' differs from SPEC_VERSION '$pin'."
 
-need python3
-python3 - "$spec" "$project_root" <<'PY'
+need uv
+uv run --quiet --no-project --python ">=3.11" python - "$spec" "$project_root" <<'PY'
 import re
 import sys
 from pathlib import Path
