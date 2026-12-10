@@ -15,6 +15,9 @@
 - Screenshots are JPGs under `docs/images/screenshots/<device>-<surface>.jpg`, demo
   data only, embedded in `README.md`'s Screenshots table in the commit that adds them
   (DECISIONS D3).
+- After landing anything the Android repository's seats use (screenshots, compatibility
+  with a GlucoPhone release, a spec proposal), post a line in `#glucowatch>gluco-garmin`
+  saying what landed and where. They cannot see sessions here (the owner, 2026-12-10).
 - Never commit the developer key or other secrets. Use one stable key to sign
   updates for your own installs and keep it outside the repository.
 
