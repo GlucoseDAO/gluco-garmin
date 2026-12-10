@@ -6,22 +6,25 @@ synthetic. File names are `<device>-<surface>.jpg`, where the surface is `glance
 | File | Device | Surface | State |
 |---|---|---|---|
 | `fenix7-glance.jpg` | fēnix 7 (260 × 260, the smallest target) | glance | demo reading, 2 min old, no alarm |
+| `fenix7-app.jpg` | fēnix 7 | full app | demo reading, 6 min old, forecast +20 min, no alarm |
 
-Still to come: the full app on fenix7, which needs a key press in the simulator, and the data field, which
-drew a blank band in its first capture (roadmap RM5), then the other five targets.
+Still to come: the data field, which drew a blank band in its first capture (roadmap RM5), then the
+other five targets.
 
 ## Making them
 
 On a host whose C library is too old for the simulator, as on a RHEL 9 cluster, run the scripts inside an
-Apptainer image built from Ubuntu 24.04 with `openjdk-21-jre-headless xvfb xauth x11-utils imagemagick
+Apptainer image built from Ubuntu 24.04 with `openjdk-21-jre-headless xvfb xauth x11-utils xdotool imagemagick
 libwebkit2gtk-4.1-0 libsoup-3.0-0 libjpeg-turbo8 libgtk-3-0 libusb-1.0-0`. Point `CIQ_IMAGE` at it and leave
 `DISPLAY` unset:
 
 ```bash
 export CIQ_SDK=/path/to/connectiq-sdk CIQ_KEY=/path/to/developer_key.der CIQ_IMAGE=/path/to/ciq.sif
 ./scripts/build.sh "$CIQ_SDK" "$CIQ_KEY" fenix7
-./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-glance.jpg
+CIQ_GLANCE=1 ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-glance.jpg
+CIQ_GLANCE=0 ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-app.jpg
 ```
 
-`sim.sh` starts the simulator under Xvfb, loads the PRG and captures the simulator window. On a host with
+`CIQ_GLANCE=1` makes the simulator open the glance and `CIQ_GLANCE=0` the full app; this is the
+simulator's Glance Launch Mode, which is kept in `~/.Garmin/ConnectIQ/simulator.ini`. `sim.sh` starts the simulator under Xvfb, loads the PRG and captures the simulator window. On a host with
 a recent C library and a display, leave `CIQ_IMAGE` unset.

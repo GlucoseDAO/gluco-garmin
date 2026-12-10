@@ -5,6 +5,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
 if [[ ${1:-} == --help ]]; then
     printf 'Usage: %s [SDK_DIR] [DEVICE] [PRG] [SCREENSHOT_JPG]\n' "$0"
     printf 'Defaults come from CIQ_SDK, CIQ_DEVICE and the watch app PRG in bin/.\n'
+    printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     exit 0
 fi
 (( $# <= 4 )) || die "Use $0 --help for usage."
@@ -25,6 +26,16 @@ else
 fi
 
 mkdir -p -- "$project_root/bin" "$(dirname -- "$shot")"
+if [[ -n ${CIQ_GLANCE:-} ]]; then
+    [[ $CIQ_GLANCE == [01] ]] || die "CIQ_GLANCE must be 0 (full app) or 1 (glance)."
+    ini="$HOME/.Garmin/ConnectIQ/simulator.ini"
+    touch -- "$ini"
+    if grep -q '^Glance=' "$ini"; then
+        sed -i "s/^Glance=.*/Glance=$CIQ_GLANCE/" "$ini"
+    else
+        printf 'Glance=%s\n' "$CIQ_GLANCE" >>"$ini"
+    fi
+fi
 sim_log="$project_root/bin/screenshot-${device}-sim.log"
 load_log="$project_root/bin/screenshot-${device}-load.log"
 start_simulator

@@ -19,9 +19,9 @@ Not a medical device.
 Simulator captures with the built-in demo, so every value is synthetic. More devices and surfaces follow in
 [docs/images/screenshots](docs/images/screenshots/README.md).
 
-| fēnix 7 (260 × 260), demo |
-|---|
-| ![Gluco Garmin on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 2 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) |
+| fēnix 7 (260 × 260), glance, demo | fēnix 7, full app, demo |
+|---|---|
+| ![Gluco Garmin's glance on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 2 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) | ![Gluco Garmin's full app on a fēnix 7 in the simulator: Glucose / Demo, 7.0 with a rising arrow, mmol/L, 6 min old, a forecast line, Forecast +20 min, No alarm](docs/images/screenshots/fenix7-app.jpg) |
 
 ## Build on Linux
 

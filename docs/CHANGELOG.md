@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Screenshots: the fenix7 full app in demo, in `README.md`. `scripts/sim.sh` takes `CIQ_GLANCE`
+  (0: full app, 1: glance), the simulator's Glance Launch Mode. Ran on the fenix7 simulator in the image.
 - Screenshots are JPGs in `docs/images/screenshots/`, embedded in `README.md` (D3, `AGENTS.md`);
   `scripts/sim.sh` writes a JPG by default.
 - README shows the fenix7 demo screenshot; screenshots are kept as JPG.
