@@ -11,10 +11,11 @@ cited line was checked against the source before it was written here.
 State: unattended. Owner: lead. Passed on `fenix7` on 2026-12-10, the shared vectors included (12 of 12);
 the other five targets are still to run.
 
-## RM5 — Screenshots on every target: the forecast graph, then every target
+## RM5 — Screenshots on every target
 
 State: unattended. Owner: lead. On `fenix7` the glance, the full app and the data field are captured, the
-field also with a synthetic phone snapshot. Still to do: the other five targets; and a check for clipped unit, age and alarm text. These screenshots are the check for W3, W5,
+field also with a synthetic phone snapshot. Still to do: the other five targets, and a check for clipped unit, age and alarm
+text. These screenshots are the check for W3, W5,
 W7 and W8 on screen.
 
 ## RM6 — On a watch
