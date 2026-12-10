@@ -1,0 +1,115 @@
+import Toybox.Graphics;
+
+(:glance)
+module GlucoseDisplay {
+    function ink(dc, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+    }
+
+    function clear(dc) {
+        dc.setColor(GlucoseLogic.WHITE, GlucoseLogic.BLACK);
+        dc.clear();
+    }
+
+    function centered(dc, x, y, font, text, color) {
+        ink(dc, color);
+        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    function shortStatus(snapshot, now) {
+        var status = GlucoseLogic.status(snapshot, now);
+        if (status.equals("Stale") && snapshot != null) {
+            if (snapshot["source_state"].equals("error")) { return "Stale / error"; }
+            if (snapshot["source_state"].equals("unavailable")) { return "Stale / no source"; }
+        }
+        return status;
+    }
+
+    function ageStatus(snapshot, now) {
+        var status = shortStatus(snapshot, now);
+        var reading = snapshot["reading"];
+        if (reading == null || now < reading["t_ms"]) { return status; }
+        var age = GlucoseLogic.ageLabel(reading, now);
+        return status.length() == 0 ? age : age + " - " + status;
+    }
+
+    function arrowHead(dc, x, y, dx, dy) {
+        var sideX = -dy / 2;
+        var sideY = dx / 2;
+        dc.drawLine(x, y, x - dx + sideX, y - dy + sideY);
+        dc.drawLine(x, y, x - dx - sideX, y - dy - sideY);
+    }
+
+    // Built-in fonts can omit Unicode arrows. Draw them from the trend code.
+    function trend(dc, x, y, span, code, color) {
+        if (code == 0) { return; }
+        if (code >= 8) {
+            centered(dc, x, y, Graphics.FONT_XTINY, GlucoseLogic.trendArrow(code), color);
+            return;
+        }
+        ink(dc, color);
+        var dx = (code >= 3 && code <= 5) ? span / 2 : 0;
+        var dy = code < 4 ? -span / 2 : (code > 4 ? span / 2 : 0);
+        if (code == 1 || code == 7) {
+            shaft(dc, x - span / 5, y, dx, dy);
+            shaft(dc, x + span / 5, y, dx, dy);
+        } else {
+            shaft(dc, x, y, dx, dy);
+        }
+    }
+
+    function shaft(dc, x, y, dx, dy) {
+        dc.drawLine(x - dx, y - dy, x + dx, y + dy);
+        arrowHead(dc, x + dx, y + dy, dx * 2 / 3, dy * 2 / 3);
+    }
+
+    function dashed(dc, fromX, fromY, toX, toY) {
+        for (var i = 0; i < 6; i += 2) {
+            dc.drawLine(fromX + (toX - fromX) * i / 6, fromY + (toY - fromY) * i / 6,
+                fromX + (toX - fromX) * (i + 1) / 6, fromY + (toY - fromY) * (i + 1) / 6);
+        }
+    }
+
+    function graph(dc, snapshot, now, x, y, width, height, showTarget) {
+        var points = LinkLogic.forecastPoints(snapshot, now);
+        if (points.size() == 0) { return false; }
+        var settings = LinkLogic.settingsOf(snapshot);
+        var reading = snapshot["reading"];
+        var forecast = snapshot["forecast"];
+        var firstValue = reading["mgdl"];
+        var minValue = firstValue;
+        var maxValue = firstValue;
+        if (showTarget) {
+            if (settings["low_mgdl"] < minValue) { minValue = settings["low_mgdl"]; }
+            if (settings["high_mgdl"] > maxValue) { maxValue = settings["high_mgdl"]; }
+        }
+        for (var i = 0; i < points.size(); i += 1) {
+            var value = points[i]["mgdl"];
+            if (value < minValue) { minValue = value; }
+            if (value > maxValue) { maxValue = value; }
+        }
+        minValue -= 5;
+        maxValue += 5;
+        var scale = height.toFloat() / (maxValue - minValue);
+        var bottom = y + height;
+        var lastX = x;
+        var lastY = bottom - (firstValue - minValue) * scale;
+        ink(dc, GlucoseLogic.GREY);
+        if (showTarget) {
+            var low = bottom - (settings["low_mgdl"] - minValue) * scale;
+            var high = bottom - (settings["high_mgdl"] - minValue) * scale;
+            dc.drawLine(x, low, x + 5, low);
+            dc.drawLine(x, high, x + 5, high);
+        }
+        var horizonMs = (forecast["horizon_min"] * 60000).toFloat();
+        for (var i = 0; i < points.size(); i += 1) {
+            var px = x + width * (points[i]["t_ms"] - reading["t_ms"]).toFloat() / horizonMs;
+            var py = bottom - (points[i]["mgdl"] - minValue) * scale;
+            dashed(dc, lastX, lastY, px, py);
+            dc.drawCircle(px, py, 1);
+            lastX = px;
+            lastY = py;
+        }
+        return true;
+    }
+}

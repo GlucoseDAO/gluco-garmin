@@ -1,0 +1,3 @@
+project.manifest = manifest-field.xml
+base.sourcePath = source/shared;source/field
+base.resourcePath = resources

@@ -1,0 +1,12 @@
+/bin/
+*.prg
+*.iq
+*.der
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+developer_key*
+.env
