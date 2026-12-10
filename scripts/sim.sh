@@ -8,7 +8,7 @@ if [[ ${1:-} == --help ]]; then
     printf 'CIQ_DISMISS=1 presses Return before the capture, closing the simulator dialog "There is no\n'
     printf 'data connection" that a PRG sending to a phone raises (needs xdotool).\n'
     printf 'CIQ_MESSAGE=FILE sends FILE as a phone app message after loading; @NOW@ and @NOW+-SECONDS@\n'
-    printf 'become epoch milliseconds (needs xdotool; menu positions checked on fenix7).\n'
+    printf 'become epoch milliseconds (needs xdotool).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     exit 0
 fi
@@ -45,21 +45,26 @@ fill_times() {
     printf '%s' "$text"
 }
 
-# Simulation > Phone App Message, the message typed, OK. Positions are the simulator's on an undecorated
-# Xvfb screen, checked with the fenix7 window; another window size may move the dialog's OK button.
+# Simulation > Phone App Message, the message typed, OK. The menu sits at the same place in every simulator
+# window; the dialog does not, so it is found by its title and clicked relative to its own geometry.
 send_phone_message() {
     need xdotool
-    local message
+    local message dialog geometry dx dy dw dh
     message=$(fill_times "$1")
     xdotool mousemove 150 12 click 1
     sleep 2
     xdotool mousemove 230 262 click 1
     sleep 3
-    xdotool mousemove 220 300 click 1
+    dialog=$(xdotool search --onlyvisible --name '^Phone App Message$' | tail -1)
+    [[ -n $dialog ]] || die "The simulator's Phone App Message dialog did not open."
+    geometry=$(xdotool getwindowgeometry --shell "$dialog")
+    dx=$(sed -n 's/^X=//p' <<<"$geometry"); dy=$(sed -n 's/^Y=//p' <<<"$geometry")
+    dw=$(sed -n 's/^WIDTH=//p' <<<"$geometry"); dh=$(sed -n 's/^HEIGHT=//p' <<<"$geometry")
+    xdotool mousemove $((dx + dw / 2)) $((dy + dh / 2)) click 1
     xdotool key ctrl+a
     xdotool type --delay 2 "$message"
     sleep 1
-    xdotool mousemove 343 576 click 1
+    xdotool mousemove $((dx + dw - 67)) $((dy + dh - 30)) click 1
     sleep 8
 }
 if [[ -n ${CIQ_GLANCE:-} ]]; then

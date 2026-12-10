@@ -6,17 +6,11 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 Gaps against the spec's W1 to W13 come from a code-only read on 2026-12-10 (nothing compiled yet); each
 cited line was checked against the source before it was written here.
 
-## RM4 — SDK tests on the simulator, every target
+## RM5 — Clipped text on every surface
 
-State: unattended. Owner: lead. Passed on `fenix7` on 2026-12-10, the shared vectors included (12 of 12);
-the other five targets are still to run.
-
-## RM5 — Screenshots on every target
-
-State: unattended. Owner: lead. On `fenix7` the glance, the full app and the data field are captured, the
-field also with a synthetic phone snapshot. Still to do: the other five targets, and a check for clipped unit, age and alarm
-text. These screenshots are the check for W3, W5,
-W7 and W8 on screen.
+State: unattended. Owner: lead. Screenshots of all six targets are in `README.md`. Still to check: the
+glance on the five larger targets, the field in smaller activity layouts (two and three fields), and an
+active alarm in the full app, for clipped unit, age and alarm text.
 
 ## RM6 — On a watch
 

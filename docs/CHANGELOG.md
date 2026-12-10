@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- All six targets: the SDK tests passed 12/12 on the simulator for fenix847mm, fr265, fr965, venu3 and
+  vivoactive5, as on fenix7. `README.md` shows each one's full app and data field with a synthetic
+  reading. `sim.sh` finds the Phone App Message dialog by its title, because its position changes with
+  the watch's window. Simulator only.
 - Forecast graph readable at 260 px: 2-pixel dashes and points, dotted target lines across the graph
   (they were 5-pixel ticks), and the base reading as a dot in its colour. Built for all six targets; the
   tests passed and the app and glance were recaptured on the fenix7 simulator.
