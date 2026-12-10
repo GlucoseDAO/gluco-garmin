@@ -14,3 +14,13 @@
   Keep credentials and health data out of logs, fixtures, screenshots, and git.
 - Never commit the developer key or other secrets. Use one stable key to sign
   updates for your own installs and keep it outside the repository.
+
+## Seats
+
+- Standing agent roles (seats) run here through the seats kit (agent-seat-blueprints), pinned in
+  `.claude/settings.json` and declared in `.blueprints.toml`. Each seat's job description is under
+  `docs/seats/`; the one seat is `lead`.
+- `docs/ROADMAP.md` holds open work only, `docs/CHANGELOG.md` what landed, `docs/DECISIONS.md` the
+  calls settled with the owner. Update them in the commit that changes what they describe.
+- Never track `.leak_words` or `.leak_allow`, and never commit with `--no-verify`: the kit's leak gate
+  reads them on each machine where seats commit.

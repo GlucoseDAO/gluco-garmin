@@ -1,0 +1,21 @@
+# Gluco Garmin's seats (the seats kit, agent-seat-blueprints). Tracked: every clone reads it. It holds no
+# key; the messenger accounts stay on each machine, in its pool.
+[repo]
+# Also the name of the repository's channel in the chat, and the id the desk registers it under.
+id = "gluco-garmin"
+
+# The lead (docs/seats/LEAD.md): owns the plan, builds the watch app, follows the Android repository's
+# watch-link spec.
+[seat.lead]
+# The desk's secretary relays the owner's answers; the Android repository's lead owns the spec.
+wake_from = "*/secretary glucowatch/lead"
+wake_people = "gluco-garmin"
+
+[seat.lead.zulip]
+pool = "~/.config/agent-seat-blueprints/zulip/pool"
+
+[seat.lead.watch.plan]
+cmd = "sh kit:bin/py.sh kit:classes/lead/plan-watch.py"
+
+[seat.lead.watch.desk]
+cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py gluco-garmin lead"
