@@ -7,6 +7,8 @@ if [[ ${1:-} == --help ]]; then
     printf 'Defaults come from CIQ_SDK, CIQ_DEVICE and the watch app PRG in bin/.\n'
     printf 'CIQ_DISMISS=1 presses Return before the capture, closing the simulator dialog "There is no\n'
     printf 'data connection" that a PRG sending to a phone raises (needs xdotool).\n'
+    printf 'CIQ_MESSAGE=FILE sends FILE as a phone app message after loading; @NOW@ and @NOW+-SECONDS@\n'
+    printf 'become epoch milliseconds (needs xdotool; menu positions checked on fenix7).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     exit 0
 fi
@@ -28,6 +30,38 @@ else
 fi
 
 mkdir -p -- "$project_root/bin" "$(dirname -- "$shot")"
+[[ -z ${CIQ_MESSAGE:-} || -r $CIQ_MESSAGE ]] || die "CIQ_MESSAGE '$CIQ_MESSAGE' is not readable."
+
+# Fill @NOW@ and @NOW+-SECONDS@ with epoch milliseconds, so a synthetic snapshot is fresh when it lands.
+fill_times() {
+    local text now token seconds
+    text=$(<"$1")
+    now=$(date +%s%3N)
+    while [[ $text =~ @NOW([+-][0-9]+)?@ ]]; do
+        token=${BASH_REMATCH[0]}
+        seconds=${BASH_REMATCH[1]:-0}
+        text=${text//"$token"/$((now + seconds * 1000))}
+    done
+    printf '%s' "$text"
+}
+
+# Simulation > Phone App Message, the message typed, OK. Positions are the simulator's on an undecorated
+# Xvfb screen, checked with the fenix7 window; another window size may move the dialog's OK button.
+send_phone_message() {
+    need xdotool
+    local message
+    message=$(fill_times "$1")
+    xdotool mousemove 150 12 click 1
+    sleep 2
+    xdotool mousemove 230 262 click 1
+    sleep 3
+    xdotool mousemove 220 300 click 1
+    xdotool key ctrl+a
+    xdotool type --delay 2 "$message"
+    sleep 1
+    xdotool mousemove 343 576 click 1
+    sleep 8
+}
 if [[ -n ${CIQ_GLANCE:-} ]]; then
     [[ $CIQ_GLANCE == [01] ]] || die "CIQ_GLANCE must be 0 (full app) or 1 (glance)."
     ini="$HOME/.Garmin/ConnectIQ/simulator.ini"
@@ -52,6 +86,9 @@ for ((attempt = 0; attempt < 45; attempt++)); do
             need xdotool
             xdotool key Return
             sleep 2
+        fi
+        if [[ -n ${CIQ_MESSAGE:-} ]]; then
+            send_phone_message "$CIQ_MESSAGE"
         fi
         sleep 1
         "${capture[@]}" -window "$window_id" "$shot"

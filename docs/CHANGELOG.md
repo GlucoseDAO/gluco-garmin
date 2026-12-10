@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- Screenshots: the fenix7 data field showing a synthetic high reading, sent through the simulator's
+  Phone App Message (`CIQ_MESSAGE` in `scripts/sim.sh`, template `docs/images/screenshots/snapshot-high.json`).
+  First run of a phone message end to end: the simulator delivered it, the field validated it and
+  showed 10.5 mmol/L, 2 min and Warning: High. Simulator only.
 - Screenshots: the fenix7 data field ("Waiting for phone") in `README.md`. Its blank band was the
   simulator's "no data connection" dialog, raised because the field sends a request on load and no
   phone is attached. `scripts/sim.sh` now closes it with `CIQ_DISMISS=1`. Ran on the fenix7 simulator.
