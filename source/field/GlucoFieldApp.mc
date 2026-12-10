@@ -14,7 +14,7 @@ class GlucoFieldApp extends Application.AppBase {
         AppBase.initialize();
     }
 
-    function getInitialView() as [WatchUi.Views] {
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         _sender = new LinkSender();
         Communications.registerForPhoneAppMessages(method(:onMessage));
         return [new GlucoField(self)];

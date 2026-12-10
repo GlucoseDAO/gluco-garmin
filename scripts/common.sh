@@ -46,6 +46,22 @@ compile() {
     "$sdk/bin/monkeyc" -w -f "$project_root/$jungle" -d "$device" -y "$key" -o "$output" "$@"
 }
 
+# Re-run the calling script inside an Apptainer image when CIQ_IMAGE names one, for hosts whose C library is
+# older than the simulator needs. The image must hold Java, Xvfb, xvfb-run, xauth, xwininfo and ImageMagick.
+in_image() {
+    [[ -n ${CIQ_IMAGE:-} && -z ${APPTAINER_CONTAINER:-} ]] || return 0
+    need apptainer
+    [[ -r $CIQ_IMAGE ]] || die "CIQ_IMAGE '$CIQ_IMAGE' is not a readable image."
+    local binds=("$project_root" "$sdk" "$(readlink -f -- "$HOME/.Garmin")")
+    [[ -n ${key:-} ]] && binds+=("$(dirname -- "$key")")
+    exec apptainer exec --bind "$(IFS=,; printf '%s' "${binds[*]}")" "$CIQ_IMAGE" "$@"
+}
+
+simulator_windows() {
+    xwininfo -root -tree 2>/dev/null |
+        sed -n 's/^[[:space:]]*\(0x[0-9a-f]*\) "\(CIQ\|Connect IQ\)\( Device\)\? Simulator".*/\1/p'
+}
+
 under_display() {
     if [[ -z ${DISPLAY:-} ]]; then
         need xvfb-run
@@ -67,10 +83,10 @@ stop_simulator() {
 
 start_simulator() {
     need timeout
-    need xdotool
+    need xwininfo
     [[ -x $sdk/bin/simulator && -x $sdk/bin/monkeydo ]] ||
         die "These scripts need the Linux Connect IQ simulator and monkeydo."
-    if xdotool search --onlyvisible --name 'Connect IQ (Device )?Simulator' >/dev/null 2>&1; then
+    if [[ -n $(simulator_windows) ]]; then
         die "Close the existing Connect IQ simulator before starting this script."
     fi
     trap stop_simulator EXIT
@@ -83,8 +99,7 @@ start_simulator() {
             die "Connect IQ simulator exited on startup. See $sim_log for dependency or display errors."
         fi
         local windows
-        windows=$(xdotool search --all --onlyvisible --pid "$sim_pid" \
-            --name 'Connect IQ (Device )?Simulator' 2>/dev/null || true)
+        windows=$(simulator_windows)
         if [[ -n $windows ]]; then
             window_id=${windows##*$'\n'}
             return

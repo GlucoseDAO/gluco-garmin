@@ -9,18 +9,19 @@ untracked, because this notes file is public. Read it first on that machine.
 
 ## Plan order
 
-RM1 (owner: device profiles) gates RM2, RM4 and RM5. Meanwhile, while unattended: RM3, RM8, RM9, RM11 and
-RM12, written now and compiled once RM1 lands.
+RM4 (the other five targets) and RM5 (the full-app screenshot and the blank data field) come first: the owner
+asked for screenshots. Then RM8, RM9, RM11 and RM12.
 
 ## What ran where
 
-- Parser only: the whole app (before adoption).
-- Compiled, simulator, watch: nothing yet.
-- The spec sync was run 2026-12-10 against glucowatch a6d2910. The vectors came out unchanged and were not run.
+- Compiled: the app and the field, all six targets (2026-12-10).
+- Simulator: SDK tests 12/12 on fenix7. Screenshots on fenix7: the glance in demo (fine), the data field
+  blank (open, RM5).
+- Watch: nothing yet.
 
 ## The owner's steps
 
-- RM1: device profiles through Garmin SDK Manager.
+- RM6: sideload onto a watch, once RM5 looks right.
 
 ## To file
 

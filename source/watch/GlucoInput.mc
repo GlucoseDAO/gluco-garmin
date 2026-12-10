@@ -1,3 +1,4 @@
+import Toybox.Lang;
 import Toybox.WatchUi;
 
 class GlucoInput extends WatchUi.BehaviorDelegate {

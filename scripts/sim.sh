@@ -14,6 +14,7 @@ check_device "$device" sim
 prg=${3:-"$project_root/bin/gluco-${device}.prg"}
 shot=${4:-"$project_root/bin/gluco-${device}.png"}
 [[ -f $prg ]] || die "PRG '$prg' is missing. Run scripts/build.sh first."
+in_image "$project_root/scripts/sim.sh" "$sdk" "$device" "$prg" "$shot"
 under_display "$project_root/scripts/sim.sh" "$sdk" "$device" "$prg" "$shot"
 need java
 if command -v magick >/dev/null 2>&1; then
@@ -29,8 +30,11 @@ load_log="$project_root/bin/screenshot-${device}-load.log"
 start_simulator
 timeout 75 "$sdk/bin/monkeydo" "$prg" "$device" >"$load_log" 2>&1 &
 load_pid=$!
+# SDK 9.3.1's monkeydo keeps running and does not pass the app's output on, so the ready line may never come:
+# capture after it, or after 20 seconds with monkeydo still running.
 for ((attempt = 0; attempt < 45; attempt++)); do
-    if awk '/Gluco Garmin display ready/ { ready=1 } END { exit !ready }' "$load_log"; then
+    if awk '/Gluco Garmin display ready/ { ready=1 } END { exit !ready }' "$load_log" ||
+        (( attempt >= 20 )); then
         sleep 1
         "${capture[@]}" -window "$window_id" "$shot"
         printf 'Saved %s\n' "$shot"

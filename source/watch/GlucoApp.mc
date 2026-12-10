@@ -30,11 +30,11 @@ class GlucoApp extends Application.AppBase {
         return [new GlucoLinkService()];
     }
 
-    function getGlanceView() as [WatchUi.GlanceView] {
+    function getGlanceView() as [WatchUi.GlanceView] or [WatchUi.GlanceView, WatchUi.GlanceViewDelegate] or Null {
         return [new GlucoGlance()];
     }
 
-    function getInitialView() as [WatchUi.Views, WatchUi.InputDelegates] {
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         Background.registerForPhoneAppMessageEvent();
         _sender = new LinkSender();
         return [new GlucoView(self), new GlucoInput(self)];

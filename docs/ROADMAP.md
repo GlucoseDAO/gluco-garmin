@@ -6,33 +6,18 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 Gaps against the spec's W1 to W13 come from a code-only read on 2026-12-10 (nothing compiled yet); each
 cited line was checked against the source before it was written here.
 
-## RM1 — Device profiles on the build machine
+## RM4 — SDK tests on the simulator, every target
 
-State: blocked: the owner's step, asked in the session 2026-12-10. Owner: the owner. The six targets'
-profiles (`fenix7`, `fenix847mm`, `fr265`, `fr965`, `venu3`, `vivoactive5`) come only through Garmin SDK
-Manager with a Garmin account. Sign in on a desktop, download them, copy the folders into
-`~/.Garmin/ConnectIQ/Devices/` on the build machine. Everything compiled waits on this.
-
-## RM2 — First compile of the app and the field, every target
-
-State: after RM1. Owner: lead. `scripts/build.sh` for `all`; fix what breaks, each fix with what ran.
-
-## RM3 — Simulator scripts that find the simulator
-
-State: unattended, checked after RM1. Owner: lead. SDK 9.3.1's simulator titles its window "CIQ
-Simulator", which `start_simulator` (`scripts/common.sh`) does not match. Where the host's C library is
-too old for the simulator, the scripts need a way to run it in a container (a `CIQ_CONTAINER`-style
-switch with a default of none), and that container needs `xdotool`.
-
-## RM4 — SDK tests on the simulator, smallest screen
-
-State: after RM2, RM3. Owner: lead. `scripts/test.sh` on `fenix7` (260 × 260), the shared vectors
-included; then every target.
+State: unattended. Owner: lead. Passed on `fenix7` on 2026-12-10, the shared vectors included (12 of 12);
+the other five targets are still to run.
 
 ## RM5 — Screenshots of the app, glance and field on the smallest screen
 
-State: after RM4. Owner: lead. `scripts/sim.sh`; check clipped unit, age and alarm text and the forecast
-layout. No drawing path is tested today: these screenshots are the check for W3, W5, W7 and W8 on screen.
+State: unattended. Owner: lead. On `fenix7` the simulator opens the glance (captured, demo data), not the
+full app: reaching the app needs a key press, and the image has no input tool. The data field's capture
+shows a blank band where "Waiting for phone" should be; find whether the field needs a running activity
+in the simulator or does not draw. Then check clipped unit, age and alarm text and the forecast layout.
+No drawing path is tested today: these screenshots are the check for W3, W5, W7 and W8 on screen.
 
 ## RM6 — On a watch
 
@@ -41,7 +26,7 @@ through native dictionaries, snapshot order and alarm receipts across source swi
 
 ## RM7 — GlucoPhone's Garmin adapter
 
-State: after RM4; built in the Android repository by its lead. Owner: glucowatch/lead. This seat
+State: built in the Android repository by its lead. Owner: glucowatch/lead. This seat
 answers questions on `docs/phone-adapter.md` and runs the shared vectors against each spec change.
 
 ## RM8 — Acknowledgements retried while the app is closed (W10)

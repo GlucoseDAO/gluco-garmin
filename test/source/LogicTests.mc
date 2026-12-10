@@ -1,3 +1,4 @@
+import Toybox.Lang;
 import Toybox.Test;
 
 function fixture(now) {

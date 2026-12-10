@@ -12,6 +12,7 @@ check_sdk "${1:-${CIQ_SDK:-}}"
 device=${3:-${CIQ_DEVICE:-}}
 check_device "$device" sim
 check_key "${2:-${CIQ_KEY:-}}"
+in_image "$project_root/scripts/test.sh" "$sdk" "$key" "$device"
 under_display "$project_root/scripts/test.sh" "$sdk" "$key" "$device"
 need java
 prg="$project_root/bin/gluco-test-${device}.prg"
@@ -19,15 +20,16 @@ compile test.jungle "$device" "$prg" -t
 sim_log="$project_root/bin/test-${device}-sim.log"
 test_log="$project_root/bin/test-${device}.log"
 start_simulator
-if ! timeout 120 "$sdk/bin/monkeydo" "$prg" "$device" -t 2>&1 | tee "$test_log"; then
-    die "Test runner failed. See $test_log and $sim_log."
-fi
+# SDK 9.3.1's monkeydo exits 1 after a passing suite, so its status only reports a timeout; the log decides.
+status=0
+timeout 120 "$sdk/bin/monkeydo" "$prg" "$device" -t 2>&1 | tee "$test_log" || status=$?
+(( status != 124 )) || die "Test runner timed out. See $test_log and $sim_log."
 if ! awk '
-    /,PASSED \(passed=[1-9][0-9]*, failed=0[[:space:]]*, errors=0\)/ { passed=1 }
+    /(^|,)PASSED \(passed=[1-9][0-9]*, failed=0[[:space:]]*, errors=0\)/ { passed=1 }
     /^Ran [1-9][0-9]* test/ { ran=1 }
-    /[[:space:]]Pass[[:space:]]*$/ { passed_case=1 }
-    /,FAILED \(/ || /[[:space:]](Fail|Error)[[:space:]]*$/ { failed=1 }
+    /[[:space:]](Pass|PASS)[[:space:]]*$/ { passed_case=1 }
+    /(^|,)FAILED \(/ || /[[:space:]](Fail|FAIL|Error|ERROR)[[:space:]]*$/ { failed=1 }
     END { exit !((passed || (ran && passed_case)) && !failed) }
 ' "$test_log"; then
-    die "Run No Evil did not report a passing suite. See $test_log."
+    die "Run No Evil did not report a passing suite (monkeydo status $status). See $test_log and $sim_log."
 fi

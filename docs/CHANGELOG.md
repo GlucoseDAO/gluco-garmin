@@ -4,6 +4,16 @@ Newest first.
 
 ## Unreleased
 
+- First compile: the watch app and the data field build for all six targets with SDK 9.3.1. Fixed: a
+  missing `Toybox.Lang` import (`GlucoInput.mc`, `LogicTests.mc`), the `getInitialView` and
+  `getGlanceView` return types the SDK declares, and the field's manifest now carries the Background
+  permission, because the shared modules are marked `:background`. The SDK tests passed on the `fenix7`
+  simulator, 12 of 12, the shared vectors included. Not run on the other targets or on a watch.
+- Scripts: `CIQ_IMAGE` runs `test.sh` and `sim.sh` inside an Apptainer image, for hosts whose C
+  library is older than the simulator needs. The simulator window is found with `xwininfo`, not `xdotool`,
+  and SDK 9.3.1's title, "CIQ Simulator", now matches. `test.sh` decides from the test log, because
+  `monkeydo` exits 1 after a passing suite; checked by breaking a test on purpose, which failed the
+  script. `sim.sh` captures after 20 seconds when the app's ready line does not come through `monkeydo`.
 - Watch link: the pinned copy synced from the Android trunk (a6d2910), still version 1; it adds the
   paragraph on the phone's `PhoneWatchSession`. The vectors and the test catalog came out unchanged.
   `scripts/sync_spec.sh` runs its Python through uv instead of the system `python3`. Ran: the sync

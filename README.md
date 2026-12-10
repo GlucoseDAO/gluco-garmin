@@ -6,9 +6,9 @@ shows the reading and age in a running activity. The watch app starts in
 labelled Demo mode with synthetic readings. Demo works without an account,
 a phone, or a network.
 
-**Status** — The app and tests are written and syntax-checked with the Connect
-IQ SDK 9.3.1 parser. They have yet to be compiled for a device or run on a
-simulator or watch. GlucoPhone's Garmin adapter still needs to be implemented.
+**Status** — The app and the data field compile for all six targets with the
+Connect IQ SDK 9.3.1, and the SDK tests pass on the `fenix7` simulator. Nothing
+has run on a watch yet. GlucoPhone's Garmin adapter still needs to be implemented.
 The open watch app can vibrate for an active alarm. The glance and data field
 display alarm state where it fits.
 
@@ -50,8 +50,11 @@ Not a medical device.
 
 ## Test and capture
 
-Run on a Linux system that can launch the SDK simulator. Install `xdotool`
-and GNU `timeout`. The screenshot script also needs ImageMagick. With no
+Run on a Linux system that can launch the SDK simulator. Install `xwininfo`
+(x11-utils) and GNU `timeout`. Where the host's C library is older than the
+simulator needs, set `CIQ_IMAGE` to an Apptainer image that has Java, Xvfb,
+`xvfb-run`, `xauth`, `xwininfo` and ImageMagick; the scripts then run inside it. The
+screenshot script also needs ImageMagick. With no
 `DISPLAY`, install Xvfb, `xvfb-run`, and `xauth`. Close any open Connect IQ
 simulator first.
 
