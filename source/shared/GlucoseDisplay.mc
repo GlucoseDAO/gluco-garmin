@@ -96,20 +96,28 @@ module GlucoseDisplay {
         var lastY = bottom - (firstValue - minValue) * scale;
         ink(dc, GlucoseLogic.GREY);
         if (showTarget) {
+            // Dotted target lines across the graph; a 5-pixel tick was invisible at 260 px.
             var low = bottom - (settings["low_mgdl"] - minValue) * scale;
             var high = bottom - (settings["high_mgdl"] - minValue) * scale;
-            dc.drawLine(x, low, x + 5, low);
-            dc.drawLine(x, high, x + 5, high);
+            for (var tx = x; tx <= x + width; tx += 6) {
+                dc.drawPoint(tx, low);
+                dc.drawPoint(tx, high);
+            }
         }
+        dc.setPenWidth(2);
         var horizonMs = (forecast["horizon_min"] * 60000).toFloat();
         for (var i = 0; i < points.size(); i += 1) {
             var px = x + width * (points[i]["t_ms"] - reading["t_ms"]).toFloat() / horizonMs;
             var py = bottom - (points[i]["mgdl"] - minValue) * scale;
             dashed(dc, lastX, lastY, px, py);
-            dc.drawCircle(px, py, 1);
+            dc.fillCircle(px, py, 2);
             lastX = px;
             lastY = py;
         }
+        dc.setPenWidth(1);
+        // The base reading, in its own colour, where the forecast starts.
+        ink(dc, GlucoseLogic.readingColor(reading, now));
+        dc.fillCircle(x, bottom - (firstValue - minValue) * scale, 3);
         return true;
     }
 }

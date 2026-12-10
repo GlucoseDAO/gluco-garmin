@@ -23,7 +23,7 @@ All on a fēnix 7 (260 × 260, the smallest target):
 
 | Glance, demo | Full app, demo |
 |---|---|
-| ![Gluco Garmin's glance on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 2 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) | ![Gluco Garmin's full app on a fēnix 7 in the simulator: Glucose / Demo, 7.0 with a rising arrow, mmol/L, 6 min old, a forecast line, Forecast +20 min, No alarm](docs/images/screenshots/fenix7-app.jpg) |
+| ![Gluco Garmin's glance on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 6 min old, demo, no alarm, and a small forecast graph](docs/images/screenshots/fenix7-glance.jpg) | ![Gluco Garmin's full app on a fēnix 7 in the simulator: Glucose / Demo, 7.0 with a rising arrow, mmol/L, 5 min old, a dashed grey forecast between dotted target lines, Forecast +20 min, No alarm](docs/images/screenshots/fenix7-app.jpg) |
 | **Data field, no phone yet** | **Data field, a synthetic high reading sent as a phone message** |
 | ![Gluco Garmin Field as a full-screen data field on a fēnix 7 in the simulator, before any phone data: Waiting for phone](docs/images/screenshots/fenix7-field.jpg) | ![Gluco Garmin Field on a fēnix 7 in the simulator after a synthetic phone message: 10.5 mmol/L with a rising arrow in orange, 2 min old, Warning: High](docs/images/screenshots/fenix7-field-reading.jpg) |
 

@@ -5,8 +5,8 @@ synthetic. File names are `<device>-<surface>.jpg`, where the surface is `glance
 
 | File | Device | Surface | State |
 |---|---|---|---|
-| `fenix7-glance.jpg` | fēnix 7 (260 × 260, the smallest target) | glance | demo reading, 2 min old, no alarm |
-| `fenix7-app.jpg` | fēnix 7 | full app | demo reading, 6 min old, forecast +20 min, no alarm |
+| `fenix7-glance.jpg` | fēnix 7 (260 × 260, the smallest target) | glance | demo reading, 6 min old, no alarm |
+| `fenix7-app.jpg` | fēnix 7 | full app | demo reading, 5 min old, forecast +20 min between the target lines, no alarm |
 | `fenix7-field.jpg` | fēnix 7 | data field, full screen | no phone data yet: Waiting for phone (the field has no demo) |
 | `fenix7-field-reading.jpg` | fēnix 7 | data field, full screen | `snapshot-high.json` sent as a phone message: 190 mg/dL, 2 min old, high warning |
 

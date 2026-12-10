@@ -14,8 +14,7 @@ the other five targets are still to run.
 ## RM5 — Screenshots on every target: the forecast graph, then every target
 
 State: unattended. Owner: lead. On `fenix7` the glance, the full app and the data field are captured, the
-field also with a synthetic phone snapshot. Still to do: a look at the full app's forecast graph, which is faint thin dashes at this size (W8); the other
-five targets; and a check for clipped unit, age and alarm text. These screenshots are the check for W3, W5,
+field also with a synthetic phone snapshot. Still to do: the other five targets; and a check for clipped unit, age and alarm text. These screenshots are the check for W3, W5,
 W7 and W8 on screen.
 
 ## RM6 — On a watch

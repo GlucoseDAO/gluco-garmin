@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Forecast graph readable at 260 px: 2-pixel dashes and points, dotted target lines across the graph
+  (they were 5-pixel ticks), and the base reading as a dot in its colour. Built for all six targets; the
+  tests passed and the app and glance were recaptured on the fenix7 simulator.
 - Screenshots: the fenix7 data field showing a synthetic high reading, sent through the simulator's
   Phone App Message (`CIQ_MESSAGE` in `scripts/sim.sh`, template `docs/images/screenshots/snapshot-high.json`).
   First run of a phone message end to end: the simulator delivered it, the field validated it and
