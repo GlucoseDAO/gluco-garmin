@@ -11,13 +11,13 @@ cited line was checked against the source before it was written here.
 State: unattended. Owner: lead. Passed on `fenix7` on 2026-12-10, the shared vectors included (12 of 12);
 the other five targets are still to run.
 
-## RM5 — Screenshots of the data field, then every target
+## RM5 — Screenshots on every target, and the field with a reading
 
-State: unattended. Owner: lead. The glance and the full app are captured on `fenix7`. The data field's
-capture shows a blank band where "Waiting for phone" should be; find whether the field needs a running
-activity in the simulator (Simulation > Activity Data) or does not draw. In the full app the forecast
-graph is faint thin dashes at this size: check it against W8. Then the other five targets, and clipped
-unit, age and alarm text. These screenshots are the check for W3, W5, W7 and W8 on screen.
+State: unattended. Owner: lead. On `fenix7` the glance, the full app and the data field ("Waiting for
+phone") are captured. Still to do: the field showing a reading, sent through the simulator's Phone App
+Message; a look at the full app's forecast graph, which is faint thin dashes at this size (W8); the other
+five targets; and a check for clipped unit, age and alarm text. These screenshots are the check for W3, W5,
+W7 and W8 on screen.
 
 ## RM6 — On a watch
 

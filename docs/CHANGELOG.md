@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Screenshots: the fenix7 data field ("Waiting for phone") in `README.md`. Its blank band was the
+  simulator's "no data connection" dialog, raised because the field sends a request on load and no
+  phone is attached. `scripts/sim.sh` now closes it with `CIQ_DISMISS=1`. Ran on the fenix7 simulator.
 - Screenshots: the fenix7 full app in demo, in `README.md`. `scripts/sim.sh` takes `CIQ_GLANCE`
   (0: full app, 1: glance), the simulator's Glance Launch Mode. Ran on the fenix7 simulator in the image.
 - Screenshots are JPGs in `docs/images/screenshots/`, embedded in `README.md` (D3, `AGENTS.md`);

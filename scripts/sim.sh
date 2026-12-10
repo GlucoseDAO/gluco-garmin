@@ -5,6 +5,8 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
 if [[ ${1:-} == --help ]]; then
     printf 'Usage: %s [SDK_DIR] [DEVICE] [PRG] [SCREENSHOT_JPG]\n' "$0"
     printf 'Defaults come from CIQ_SDK, CIQ_DEVICE and the watch app PRG in bin/.\n'
+    printf 'CIQ_DISMISS=1 presses Return before the capture, closing the simulator dialog "There is no\n'
+    printf 'data connection" that a PRG sending to a phone raises (needs xdotool).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     exit 0
 fi
@@ -46,6 +48,11 @@ load_pid=$!
 for ((attempt = 0; attempt < 45; attempt++)); do
     if awk '/Gluco Garmin display ready/ { ready=1 } END { exit !ready }' "$load_log" ||
         (( attempt >= 20 )); then
+        if [[ ${CIQ_DISMISS:-} == 1 ]]; then
+            need xdotool
+            xdotool key Return
+            sleep 2
+        fi
         sleep 1
         "${capture[@]}" -window "$window_id" "$shot"
         printf 'Saved %s\n' "$shot"

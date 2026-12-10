@@ -7,9 +7,10 @@ synthetic. File names are `<device>-<surface>.jpg`, where the surface is `glance
 |---|---|---|---|
 | `fenix7-glance.jpg` | fēnix 7 (260 × 260, the smallest target) | glance | demo reading, 2 min old, no alarm |
 | `fenix7-app.jpg` | fēnix 7 | full app | demo reading, 6 min old, forecast +20 min, no alarm |
+| `fenix7-field.jpg` | fēnix 7 | data field, full screen | no phone data yet: Waiting for phone (the field has no demo) |
 
-Still to come: the data field, which drew a blank band in its first capture (roadmap RM5), then the
-other five targets.
+Still to come: the data field showing a reading, sent as a synthetic phone message, and the other five
+targets.
 
 ## Making them
 
@@ -23,8 +24,11 @@ export CIQ_SDK=/path/to/connectiq-sdk CIQ_KEY=/path/to/developer_key.der CIQ_IMA
 ./scripts/build.sh "$CIQ_SDK" "$CIQ_KEY" fenix7
 CIQ_GLANCE=1 ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-glance.jpg
 CIQ_GLANCE=0 ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-app.jpg
+CIQ_DISMISS=1 ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-field-fenix7.prg docs/images/screenshots/fenix7-field.jpg
 ```
 
-`CIQ_GLANCE=1` makes the simulator open the glance and `CIQ_GLANCE=0` the full app; this is the
+`CIQ_DISMISS=1` presses Return before the capture. This closes the simulator's dialog "There is no data
+connection", which appears over the screen as soon as a PRG sends to the phone (the data field does on
+load); a first capture showed only a black band there. `CIQ_GLANCE=1` makes the simulator open the glance and `CIQ_GLANCE=0` the full app; this is the
 simulator's Glance Launch Mode, which is kept in `~/.Garmin/ConnectIQ/simulator.ini`. `sim.sh` starts the simulator under Xvfb, loads the PRG and captures the simulator window. On a host with
 a recent C library and a display, leave `CIQ_IMAGE` unset.
