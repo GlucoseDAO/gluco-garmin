@@ -12,6 +12,9 @@
   separately what passed on the simulator and on hardware.
 - Demo data must be synthetic and must work without an account or a network.
   Keep credentials and health data out of logs, fixtures, screenshots, and git.
+- Screenshots are JPGs under `docs/images/screenshots/<device>-<surface>.jpg`, demo
+  data only, embedded in `README.md`'s Screenshots table in the commit that adds them
+  (DECISIONS D3).
 - Never commit the developer key or other secrets. Use one stable key to sign
   updates for your own installs and keep it outside the repository.
 

@@ -24,3 +24,10 @@ correspondence seats, and watches its tags and its spec's commits. The spec's W1
 Garmin app as for Wear OS; a requirement Garmin cannot meet is a spec change proposed there. Rejected:
 a Garmin-only requirement list here, which would drift from the Wear OS app's. Landing goes straight to
 `main`: "push to main, no prs".
+
+## D3 — Screenshots are JPGs in the repository, embedded in README (2026-12-10)
+
+The owner: "If I ask to have screenshots in readme they must be on the repo as jpg-s and inserted in
+markdowns". Every simulator capture is saved as `docs/images/screenshots/<device>-<surface>.jpg` with
+demo data only, and is added to `README.md`'s Screenshots table in the same commit, which is pushed to
+`main`. Rejected: PNGs, and images kept only in a session's scratch space or linked from elsewhere.

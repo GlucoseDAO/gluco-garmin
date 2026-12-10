@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
 
 if [[ ${1:-} == --help ]]; then
-    printf 'Usage: %s [SDK_DIR] [DEVICE] [PRG] [SCREENSHOT_PNG]\n' "$0"
+    printf 'Usage: %s [SDK_DIR] [DEVICE] [PRG] [SCREENSHOT_JPG]\n' "$0"
     printf 'Defaults come from CIQ_SDK, CIQ_DEVICE and the watch app PRG in bin/.\n'
     exit 0
 fi
@@ -12,7 +12,7 @@ check_sdk "${1:-${CIQ_SDK:-}}"
 device=${2:-${CIQ_DEVICE:-}}
 check_device "$device" sim
 prg=${3:-"$project_root/bin/gluco-${device}.prg"}
-shot=${4:-"$project_root/bin/gluco-${device}.png"}
+shot=${4:-"$project_root/bin/gluco-${device}.jpg"}
 [[ -f $prg ]] || die "PRG '$prg' is missing. Run scripts/build.sh first."
 in_image "$project_root/scripts/sim.sh" "$sdk" "$device" "$prg" "$shot"
 under_display "$project_root/scripts/sim.sh" "$sdk" "$device" "$prg" "$shot"

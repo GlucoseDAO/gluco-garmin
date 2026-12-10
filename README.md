@@ -21,7 +21,7 @@ Simulator captures with the built-in demo, so every value is synthetic. More dev
 
 | fēnix 7 (260 × 260), demo |
 |---|
-| ![Gluco Garmin on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 3 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) |
+| ![Gluco Garmin on a fēnix 7 in the simulator: 7.0 mmol/L with a rising arrow, 2 min old, demo, no alarm, and a short trend line](docs/images/screenshots/fenix7-glance.jpg) |
 
 ## Build on Linux
 
@@ -77,7 +77,7 @@ suite with `monkeydo -t`. It checks every shared valid and invalid message and
 replays every step of `state.json`. It loads message vectors one at a time
 and loads the state replay as a single resource. The watch and field build
 files omit both the fixtures and the test source. The second script opens the
-built watch app, captures the simulator window to `bin/gluco-DEVICE.png`, and
+built watch app, captures the simulator window to `bin/gluco-DEVICE.jpg`, and
 exits. On a fresh simulator install the watch app displays Demo. Committed
 captures, and how they were made, are in
 [docs/images/screenshots](docs/images/screenshots/README.md). Each script

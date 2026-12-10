@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Screenshots are JPGs in `docs/images/screenshots/`, embedded in `README.md` (D3, `AGENTS.md`);
+  `scripts/sim.sh` writes a JPG by default.
 - README shows the fenix7 demo screenshot; screenshots are kept as JPG.
 
 - Screenshots: the fenix7 glance in demo, from the simulator, committed under
