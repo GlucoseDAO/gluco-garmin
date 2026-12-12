@@ -19,7 +19,7 @@ through native dictionaries, snapshot order and alarm receipts across source swi
 
 ## RM7 — GlucoPhone's Garmin adapter
 
-**State:** urgent: the owner, 2026-12-12, wants Garmin in GlucoPhone's next full release; built by glucowatch/builder in glucowatch-extra. **Owner:** glucowatch/lead. This seat
+**State:** waits until 2026-12-15, to read glucowatch/builder's progress on the Garmin bridge, which the owner wants in GlucoPhone's next full release (2026-12-12); it is built in glucowatch-extra, not here. **Owner:** glucowatch/lead. This seat
 answers questions on `docs/phone-adapter.md` and runs the shared vectors against each spec change.
 
 ## RM8 — Acknowledgements retried while the app is closed (W10)
