@@ -11,6 +11,10 @@ module WatchState {
     // Alarm IDs kept per map: the spec's eight receipts, the current alarm and room for those pending.
     const ALARM_IDS = 16;
     const PENDING_ACKS = 8;
+    // RM12: Connect IQ names no phone, so a remembered alarm ID is trusted only near its own time. The phone
+    // numbers alarms per pairing (a1, a2, ...) and a new phone starts over; one ID lives at most one repeat
+    // interval, two hours at GlucoPhone's longest, so four hours apart is another alarm.
+    const ALARM_MEMORY_MS = 14400000;
 
     function nowMs() {
         return Time.now().value().toLong() * 1000l;
@@ -67,6 +71,10 @@ module WatchState {
     function stamp(entry) {
         if (entry instanceof Array) { return entry[1]; }
         return entry instanceof Long || entry instanceof Number ? entry : 0l;
+    }
+
+    function near(time, reference) {
+        return reference - time <= ALARM_MEMORY_MS;
     }
 
     // Keeps the newest `limit` entries by stamp; returns the same map when nothing is dropped.
@@ -171,9 +179,15 @@ module WatchState {
     function pendingAcks(state) {
         var pending = state["actions"]["pending"];
         var history = state["inbox"]["alarms"];
+        var snapshot = snapshotOf(state);
         var remaining = [];
         for (var i = 0; i < pending.size(); i += 1) {
-            if (!confirmed(history[pending[i]["alarm_id"]])) { remaining.add(pending[i]); }
+            // An ack far older than the phone's latest snapshot is not resent: a new phone would take it
+            // for its own alarm of the same ID.
+            if (!confirmed(history[pending[i]["alarm_id"]]) &&
+                (snapshot == null || near(pending[i]["t_ms"], snapshot["sent_ms"]))) {
+                remaining.add(pending[i]);
+            }
         }
         return remaining;
     }
@@ -198,18 +212,20 @@ module WatchState {
             now < alarm["t_ms"] || now - alarm["t_ms"] > LinkLogic.FRESH_MS) {
             return null;
         }
-        if (!alarm["acknowledged"] && isAcknowledged(state, alarm["id"])) {
+        if (!alarm["acknowledged"] && isAcknowledged(state, alarm)) {
             alarm = LinkLogic.copy(alarm);
             alarm["acknowledged"] = true;
         }
         return alarm;
     }
 
-    function isAcknowledged(state, id) {
-        if (state["inbox"]["alarms"].hasKey(id)) { return true; }
+    function isAcknowledged(state, alarm) {
+        var id = alarm["id"];
+        var history = state["inbox"]["alarms"];
+        if (history.hasKey(id) && near(stamp(history[id]), alarm["t_ms"])) { return true; }
         var pending = state["actions"]["pending"];
         for (var i = 0; i < pending.size(); i += 1) {
-            if (pending[i]["alarm_id"].equals(id)) { return true; }
+            if (pending[i]["alarm_id"].equals(id) && near(pending[i]["t_ms"], alarm["t_ms"])) { return true; }
         }
         return false;
     }
@@ -217,7 +233,11 @@ module WatchState {
     function takeAlarmPrompt(state, now) {
         var alarm = currentAlarm(state, now);
         var prompted = state["actions"]["prompted"];
-        if (alarm == null || alarm["acknowledged"] || prompted.hasKey(alarm["id"])) { return null; }
+        var id = alarm == null ? null : alarm["id"];
+        if (alarm == null || alarm["acknowledged"] ||
+            (prompted.hasKey(id) && near(stamp(prompted[id]), alarm["t_ms"]))) {
+            return null;
+        }
         prompted = LinkLogic.copy(prompted);
         // The alarm's time orders the map; older installs stored true, which prunes first.
         prompted[alarm["id"]] = alarm["t_ms"];

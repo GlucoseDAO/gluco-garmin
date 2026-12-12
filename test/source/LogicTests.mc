@@ -425,6 +425,40 @@ function retriesAckWhileClosed(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// RM12 (W10): IDs are per pairing and a new phone numbers from a1 again. What the watch remembers of an ID
+// holds near that ID's own time only, so the old phone's a1 neither silences nor acknowledges the new one's.
+(:test)
+function newPhoneReusesAlarmIds(logger as Test.Logger) as Boolean {
+    var now = 1760000120000l;
+    var message = fixture(now);
+    var state = {"inbox" => WatchState.apply(message, null, WatchState.emptyInbox(), now),
+        "actions" => WatchState.emptyActions()};
+    state["actions"] = WatchState.takeAlarmPrompt(state, now);
+    state["actions"] = WatchState.acknowledgeAlarm(state, "a1", now, true);
+    state["actions"]["pending"].add({"v" => 1, "type" => "alarm_ack", "source" => "sensor-1",
+        "alarm_id" => "a2", "t_ms" => now});
+    message["ack_ids"] = ["a1"];
+    applyNextAlarmSnapshot(state, message, now);
+
+    // The same pairing, an hour on: the episode's newer reading keeps its ID, still acknowledged.
+    var later = now + 3600000l;
+    var same = fixture(later);
+    same["ack_ids"] = ["a1"];
+    state["inbox"] = WatchState.apply(same, WatchState.snapshotOf(state), state["inbox"], later);
+    Test.assert(WatchState.currentAlarm(state, later)["acknowledged"]);
+    Test.assertEqual(1, WatchState.pendingAcks(state).size());
+
+    // A new phone a day on: its a1 is a new alarm, prompted again; the old a2 ack is not resent to it.
+    var day = now + 86400000l;
+    state["inbox"] = WatchState.apply(fixture(day), WatchState.snapshotOf(state), state["inbox"], day);
+    Test.assert(!WatchState.currentAlarm(state, day)["acknowledged"]);
+    Test.assert(WatchState.takeAlarmPrompt(state, day) != null);
+    Test.assertEqual(0, WatchState.pendingAcks(state).size());
+    Test.assert(WatchState.retryAck(state) == null);
+    Test.assert(WatchState.acknowledgeAlarm(state, "a1", day, true) != null);
+    return true;
+}
+
 // RM11 (W4, W11): demo only when chosen; a fresh install has no saved choice and waits for the phone.
 (:test)
 function demoOnlyWhenChosen(logger as Test.Logger) as Boolean {

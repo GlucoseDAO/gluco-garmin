@@ -27,12 +27,6 @@ phone shown, an acknowledgement received by it; a step short of RM6, not a subst
 (`source/watch/GlucoView.mc:148`), the field likewise (`source/field/GlucoFieldApp.mc:113`). W9 says
 show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the shortest, "High!").
 
-## RM12 — Acknowledgements and alarm IDs scoped to the pairing (W10)
-
-**State:** unattended. **Owner:** lead. The spec scopes them to the pairing (`docs/WATCH_LINK.md`, under
-`ack_ids`); nothing in `source/` names one. On Connect IQ the app's storage belongs to one watch and the
-phone app it talks to; write down whether that is the pairing, or what clears the state on a new phone.
-
 ## RM13 — Watch app: unit beside the value (W6)
 
 **State:** unattended. **Owner:** lead. The app draws the unit on the age line

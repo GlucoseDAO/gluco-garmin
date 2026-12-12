@@ -98,11 +98,24 @@ runner loads each message individually and uses the foreground watch app's
 786,432-byte execution budget. Resource loading and peak runtime memory
 still need verification in the simulator.
 
-Alarm history is scoped to the installed app's paired session. The documented
-`PhoneAppMessage` provides a payload and no peer identifier, so a phone re-pair
-with the same app storage needs separate hardware verification. See
-`doc/Toybox/Communications/PhoneAppMessage.html` and
-`doc/Toybox/Communications/Message.html`.
+Connect IQ gives the watch no way to tell one phone from another (RM12). The
+documented `PhoneAppMessage` carries a payload and no peer identifier, and
+`Application.Storage` belongs to the installed app on the watch: the SDK names
+nothing that clears it when the watch pairs with a new phone, only that
+`onAppInstall` and `onAppUpdate` run on install and update. Keep the state
+across a phone change, then. GlucoPhone's `PhoneWatchSession` numbers alarms
+per pairing (`a1`, `a2`, ...), so a new phone reuses the old phone's IDs, and it
+takes an acknowledgement for an ID it has not issued yet. The watch therefore
+trusts a remembered ID (a receipt, a prompt, a pending acknowledgement) only
+within four hours of that ID's own time, and resends no acknowledgement more
+than four hours older than the phone's latest snapshot. One ID lives at most one
+repeat interval, two hours at GlucoPhone's longest. A new phone that reuses an
+ID within four hours of the old one's last use is still mistaken for the old
+pairing; IDs unique across pairings on the phone would close that. What a real
+re-pair does to the storage still needs hardware verification. See
+`doc/Toybox/Communications/PhoneAppMessage.html`,
+`doc/Toybox/Communications/Message.html`, `doc/Toybox/Application/Storage.html`
+and `doc/docs/Core_Topics/Application_and_System_Modules.html`.
 
 The persistent histories grow with distinct alarm IDs. The SDK's 32 KB limit
 per stored value and device-specific total store limit still apply. The two

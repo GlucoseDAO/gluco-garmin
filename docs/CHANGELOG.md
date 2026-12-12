@@ -4,6 +4,14 @@ Newest first.
 
 ## Unreleased
 
+- A new phone's alarms are not taken for the old phone's (RM12, W10). Connect IQ does not say which phone a
+  message came from, and GlucoPhone numbers alarms from `a1` on each pairing. Before, a watch moved to a new
+  phone could show that phone's first alarms as already acknowledged and not prompt for them, and could resend
+  an old acknowledgement that the new phone would apply to its own alarm of the same ID. A remembered ID now
+  counts only within four hours of that ID's own time, and an acknowledgement more than four hours older than
+  the phone's latest snapshot is not resent. A new phone that reuses an ID within those four hours is still
+  mistaken for the old one (docs/garmin-facts.md). A test covers it, and fails with no time limit; 18/18 passed
+  on all six simulators.
 - Demo only when chosen (RM11, W4, W11). A fresh install used to start in demo; it now waits for the phone,
   as the Wear OS app does (its D23: made-up numbers only when the person chose demo), and the spec's W4 says
   not to fill missing live data with demo data. "Waiting for phone" now comes with "Select: demo or update"
