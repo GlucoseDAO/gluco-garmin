@@ -296,3 +296,45 @@ function retainsBackgroundReceiptAfterNewerSnapshot(logger as Test.Logger) as Bo
     Test.assertEqual(0, WatchState.pendingAcks(state).size());
     return true;
 }
+
+// RM5: alarm text steps down to what fits a round screen's line instead of running past the bezel.
+(:test)
+function fitsAlarmLabels(logger as Test.Logger) as Boolean {
+    Test.assertEqual(1, AlarmLogic.labels(null).size());
+    var alarm = {"id" => "a1", "kind" => "falling_low", "level" => "urgent", "acknowledged" => true};
+    var labels = AlarmLogic.labels(alarm);
+    Test.assertEqual("Urgent: Falling low (Acknowledged)", labels[0]);
+    Test.assertEqual("Urgent Falling low (Ack)", labels[1]);
+    Test.assertEqual("Falling low (Ack)", labels[2]);
+    alarm["acknowledged"] = false;
+    alarm["kind"] = "high";
+    Test.assertEqual("High!", AlarmLogic.labels(alarm)[2]);
+    Test.assert(labels[0].length() > labels[1].length() && labels[1].length() > labels[2].length());
+
+    Test.assertEqual(260, GlucoseDisplay.lineWidth(260, 260, 205, 20, false));
+    // Through the middle: the whole diameter less the 10 % margin, less the text's own height.
+    Test.assertEqual(233, GlucoseDisplay.lineWidth(260, 260, 130, 10, true));
+    // Row 328 of a 416 px screen, 30 px text: 2 * sqrt(208^2 - 135^2) * 0.9 = 284.8, truncated.
+    Test.assertEqual(284, GlucoseDisplay.lineWidth(416, 416, 328, 30, true));
+    Test.assertEqual(0, GlucoseDisplay.lineWidth(260, 260, 255, 20, true));
+    return true;
+}
+
+// RM5: a data field's lines keep clear of a round bezel, wherever the layout puts the field.
+(:test)
+function fitsFieldLines(logger as Test.Logger) as Boolean {
+    Test.assertEqual(0, GlucoseDisplay.fieldOrigin(260, 82, true, false));
+    Test.assertEqual(178, GlucoseDisplay.fieldOrigin(260, 82, false, true));
+    Test.assertEqual(84, GlucoseDisplay.fieldOrigin(260, 92, false, false));
+    Test.assertEqual(0, GlucoseDisplay.fieldOrigin(260, 260, true, true));
+    // Full screen on fenix7: the middle row keeps the field's own margin; the top row is narrower.
+    Test.assertEqual(208, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 130, 26, true));
+    Test.assertEqual(157, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 43, 26, true));
+    // The top field of fenix7's three-field layout: its first row touches the bezel, its middle does not.
+    Test.assertEqual(0, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 13, 26, true));
+    Test.assertEqual(153, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 41, 26, true));
+    // The lower-left quarter of fr265: limited by the bezel on its left.
+    Test.assertEqual(114, GlucoseDisplay.fieldLineWidth(416, 416, 0, 209, 206, 103, 30, true));
+    Test.assertEqual(208, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 13, 26, false));
+    return true;
+}

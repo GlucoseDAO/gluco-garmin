@@ -9,7 +9,11 @@ if [[ ${1:-} == --help ]]; then
     printf 'data connection" that a PRG sending to a phone raises (needs xdotool).\n'
     printf 'CIQ_MESSAGE=FILE sends FILE as a phone app message after loading; @NOW@ and @NOW+-SECONDS@\n'
     printf 'become epoch milliseconds (needs xdotool).\n'
+    printf 'CIQ_KEYS="KEY ..." presses each xdotool key in turn after that, CIQ_KEY_DELAY (3) s apart, before any message\n'
+    printf '(Return is the select button; needs xdotool).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
+    printf 'CIQ_AFTER="KEY ..." presses keys the same way after the message.\n'
+    printf 'CIQ_FRESH=1 clears the simulator'"'"'s stored app state first (all apps), so the demo is on and no alarm is kept.\n'
     exit 0
 fi
 (( $# <= 4 )) || die "Use $0 --help for usage."
@@ -67,6 +71,16 @@ send_phone_message() {
     xdotool mousemove $((dx + dw - 67)) $((dy + dh - 30)) click 1
     sleep 8
 }
+
+# Press each xdotool key in $1 in turn.
+press() {
+    local key
+    need xdotool
+    for key in $1; do
+        xdotool key "$key"
+        sleep "${CIQ_KEY_DELAY:-3}"
+    done
+}
 if [[ -n ${CIQ_GLANCE:-} ]]; then
     [[ $CIQ_GLANCE == [01] ]] || die "CIQ_GLANCE must be 0 (full app) or 1 (glance)."
     ini="$HOME/.Garmin/ConnectIQ/simulator.ini"
@@ -79,6 +93,14 @@ if [[ -n ${CIQ_GLANCE:-} ]]; then
 fi
 sim_log="$project_root/bin/screenshot-${device}-sim.log"
 load_log="$project_root/bin/screenshot-${device}-load.log"
+if [[ ${CIQ_FRESH:-} == 1 ]]; then
+    # The simulator keeps each PRG's storage here between runs; start from an empty one.
+    prg_name=$(basename "$prg" .prg)
+    rm -f /tmp/com.garmin.connectiq/GARMIN/APPS/DATA/"${prg_name^^}".{DAT,IDX,IMT}
+    # A watch app's Application.Storage lives in the simulated device's system file, which the
+    # simulator makes again when it is missing.
+    rm -f /tmp/com.garmin.connectiq/GARMIN/sys.nfm
+fi
 start_simulator
 timeout 75 "$sdk/bin/monkeydo" "$prg" "$device" >"$load_log" 2>&1 &
 load_pid=$!
@@ -92,9 +114,11 @@ for ((attempt = 0; attempt < 45; attempt++)); do
             xdotool key Return
             sleep 2
         fi
+        [[ -z ${CIQ_KEYS:-} ]] || press "$CIQ_KEYS"
         if [[ -n ${CIQ_MESSAGE:-} ]]; then
             send_phone_message "$CIQ_MESSAGE"
         fi
+        [[ -z ${CIQ_AFTER:-} ]] || press "$CIQ_AFTER"
         sleep 1
         "${capture[@]}" -window "$window_id" "$shot"
         printf 'Saved %s\n' "$shot"

@@ -1,4 +1,5 @@
 import Toybox.Graphics;
+import Toybox.Math;
 
 (:glance)
 module GlucoseDisplay {
@@ -119,5 +120,47 @@ module GlucoseDisplay {
         ink(dc, GlucoseLogic.readingColor(reading, now));
         dc.fillCircle(x, bottom - (firstValue - minValue) * scale, 3);
         return true;
+    }
+
+    // Width a text line of the given height can use at screen row y, inside a round screen of the given
+    // diameter, with 5 % kept clear at each end. On a rectangular screen it is the whole width.
+    function lineWidth(screenWidth, screenHeight, y, textHeight, round) {
+        if (!round) { return screenWidth; }
+        var radius = (screenWidth < screenHeight ? screenWidth : screenHeight) / 2.0;
+        var dy = (y - screenHeight / 2.0).abs() + textHeight / 2.0;
+        if (dy >= radius) { return 0; }
+        return (2 * Math.sqrt(radius * radius - dy * dy) * 0.9).toNumber();
+    }
+
+    // Width a text line centred in a data field can use. The field is fw wide at (fx, fy) on the screen and
+    // the line is at row y inside it. A margin of a tenth of the field is kept at its inner edges; on a
+    // round screen the line also stays 5 % inside the bezel on whichever side is nearer.
+    function fieldLineWidth(screenWidth, screenHeight, fx, fy, fw, y, textHeight, round) {
+        var inner = fw * 4 / 5;
+        if (!round) { return inner; }
+        var radius = (screenWidth < screenHeight ? screenWidth : screenHeight) / 2.0;
+        var dy = (fy + y - screenHeight / 2.0).abs() + textHeight / 2.0;
+        if (dy >= radius) { return 0; }
+        var half = Math.sqrt(radius * radius - dy * dy) * 0.95;
+        var centre = fx + fw / 2.0 - screenWidth / 2.0;
+        var room = half - centre.abs();
+        if (room <= 0) { return 0; }
+        var width = (2 * room).toNumber();
+        return width < inner ? width : inner;
+    }
+
+    // Where a data field sits on the screen, from the edges of the screen it touches.
+    function fieldOrigin(screen, size, nearStart, nearEnd) {
+        if (nearStart && !nearEnd) { return 0; }
+        if (nearEnd && !nearStart) { return screen - size; }
+        return (screen - size) / 2;
+    }
+
+    // The first text that fits maxWidth, else the last (the shortest).
+    function fitted(dc, font, texts, maxWidth) {
+        for (var i = 0; i < texts.size(); i++) {
+            if (dc.getTextWidthInPixels(texts[i], font) <= maxWidth) { return texts[i]; }
+        }
+        return texts[texts.size() - 1];
     }
 }

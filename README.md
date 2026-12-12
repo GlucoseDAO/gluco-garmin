@@ -27,15 +27,23 @@ All on a fēnix 7 (260 × 260, the smallest target):
 | **Data field, no phone yet** | **Data field, a synthetic high reading sent as a phone message** |
 | ![Gluco Garmin Field as a full-screen data field on a fēnix 7 in the simulator, before any phone data: Waiting for phone](docs/images/screenshots/fenix7-field.jpg) | ![Gluco Garmin Field on a fēnix 7 in the simulator after a synthetic phone message: 10.5 mmol/L with a rising arrow in orange, 2 min old, Warning: High](docs/images/screenshots/fenix7-field-reading.jpg) |
 
-The other five targets, full app in demo and data field with the same synthetic high reading:
+The other five targets: glance and full app in demo, and the data field with the same synthetic high reading:
 
-| Target | Full app, demo | Data field, synthetic high reading |
-|---|---|---|
-| fēnix 8 47 mm | ![Gluco Garmin's full app on a fēnix 8 47 mm in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fenix847mm-app.jpg) | ![Gluco Garmin Field on a fēnix 8 47 mm in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fenix847mm-field-reading.jpg) |
-| Forerunner 265 | ![Gluco Garmin's full app on a Forerunner 265 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fr265-app.jpg) | ![Gluco Garmin Field on a Forerunner 265 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fr265-field-reading.jpg) |
-| Forerunner 965 | ![Gluco Garmin's full app on a Forerunner 965 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fr965-app.jpg) | ![Gluco Garmin Field on a Forerunner 965 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fr965-field-reading.jpg) |
-| Venu 3 | ![Gluco Garmin's full app on a Venu 3 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/venu3-app.jpg) | ![Gluco Garmin Field on a Venu 3 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/venu3-field-reading.jpg) |
-| vívoactive 5 | ![Gluco Garmin's full app on a vívoactive 5 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/vivoactive5-app.jpg) | ![Gluco Garmin Field on a vívoactive 5 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/vivoactive5-field-reading.jpg) |
+| Target | Glance, demo | Full app, demo | Data field, synthetic high reading |
+|---|---|---|---|
+| fēnix 8 47 mm | ![Gluco Garmin's glance on a fēnix 8 47 mm in the simulator: 7.0 mmol/L rising, demo, no alarm, a small forecast graph](docs/images/screenshots/fenix847mm-glance.jpg) | ![Gluco Garmin's full app on a fēnix 8 47 mm in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fenix847mm-app.jpg) | ![Gluco Garmin Field on a fēnix 8 47 mm in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fenix847mm-field-reading.jpg) |
+| Forerunner 265 | ![Gluco Garmin's glance on a Forerunner 265 in the simulator: 7.0 mmol/L rising, demo, no alarm, a small forecast graph](docs/images/screenshots/fr265-glance.jpg) | ![Gluco Garmin's full app on a Forerunner 265 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fr265-app.jpg) | ![Gluco Garmin Field on a Forerunner 265 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fr265-field-reading.jpg) |
+| Forerunner 965 | ![Gluco Garmin's glance on a Forerunner 965 in the simulator: 7.0 mmol/L rising, demo, no alarm, a small forecast graph](docs/images/screenshots/fr965-glance.jpg) | ![Gluco Garmin's full app on a Forerunner 965 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/fr965-app.jpg) | ![Gluco Garmin Field on a Forerunner 965 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/fr965-field-reading.jpg) |
+| Venu 3 | ![Gluco Garmin's glance on a Venu 3 in the simulator: 7.0 mmol/L rising, demo, no alarm, a small forecast graph](docs/images/screenshots/venu3-glance.jpg) | ![Gluco Garmin's full app on a Venu 3 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/venu3-app.jpg) | ![Gluco Garmin Field on a Venu 3 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/venu3-field-reading.jpg) |
+| vívoactive 5 | ![Gluco Garmin's glance on a vívoactive 5 in the simulator: 7.0 mmol/L rising, demo, no alarm, a small forecast graph](docs/images/screenshots/vivoactive5-glance.jpg) | ![Gluco Garmin's full app on a vívoactive 5 in the simulator: Glucose / Demo, 7.0 mmol/L, forecast +20 min, no alarm](docs/images/screenshots/vivoactive5-app.jpg) | ![Gluco Garmin Field on a vívoactive 5 in the simulator: 10.5 mmol/L rising, 2 min, Warning: High](docs/images/screenshots/vivoactive5-field-reading.jpg) |
+
+A high alarm after it was acknowledged, in the full app on a Forerunner 265. Before RM5 this line read
+"Warning: High (Acknowledged)" and ran past both edges of the round screen; it now steps down to the
+longest label that fits:
+
+| Full app, acknowledged high alarm |
+|---|
+| ![Gluco Garmin's full app on a Forerunner 265 in the simulator after a synthetic phone message: Glucose, 10.5 in orange with a rising arrow, mmol/L, 2 min old, forecast +20 min, Warning High (Ack) in orange](docs/images/screenshots/fr265-app-alarm-acked.jpg) |
 
 ## Build on Linux
 

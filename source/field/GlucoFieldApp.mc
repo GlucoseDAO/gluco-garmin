@@ -3,6 +3,7 @@ import Toybox.Application;
 import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 class GlucoFieldApp extends Application.AppBase {
@@ -79,33 +80,57 @@ class GlucoField extends WatchUi.DataField {
         }
 
         var unit = LinkLogic.settingsOf(snapshot)["unit"];
-        var metric = GlucoseLogic.formatValue(reading["mgdl"], unit) + " " + unit;
+        var value = GlucoseLogic.formatValue(reading["mgdl"], unit);
+        var metric = value + " " + unit;
         var age = GlucoseDisplay.ageStatus(snapshot, now);
         if (LinkLogic.isDemo(snapshot)) { age = "Demo / " + age; }
         var arrowWidth = reading["trend"] == 0 ? 0 : 14;
+        var color = GlucoseLogic.readingColor(reading, now);
+        var threeRows = height >= fontHeight * 3;
+        var y = threeRows ? height / 6 : height / 4;
+        var ageY = threeRows ? height / 2 : height * 3 / 4;
         var metricWidth = dc.getTextWidthInPixels(metric, font);
-        // Keep a margin in round activity layouts, including small fields.
-        var maxWidth = width * 4 / 5;
-        if (height < fontHeight * 2 || metricWidth + arrowWidth > maxWidth ||
-            dc.getTextWidthInPixels(age, font) > maxWidth) {
+        if (height < fontHeight * 2 || metricWidth + arrowWidth > rowWidth(dc, y, fontHeight) ||
+            dc.getTextWidthInPixels(age, font) > rowWidth(dc, ageY, fontHeight)) {
+            // One line: the value alone when it fits, else the status.
+            var middle = height / 2;
+            var valueWidth = dc.getTextWidthInPixels(value, font);
+            if (valueWidth + arrowWidth <= rowWidth(dc, middle, fontHeight)) {
+                GlucoseDisplay.centered(dc, (width - arrowWidth) / 2, middle, font, value, color);
+                GlucoseDisplay.trend(dc, (width + valueWidth) / 2, middle, 10, reading["trend"], color);
+                return;
+            }
             var status = GlucoseLogic.status(snapshot, now);
-            GlucoseDisplay.centered(dc, width / 2, height / 2, font,
+            GlucoseDisplay.centered(dc, width / 2, middle, font,
                 status.length() == 0 ? (LinkLogic.isDemo(snapshot) ? "Demo" : "Glucose") : status,
                 GlucoseLogic.GREY);
             return;
         }
-        var threeRows = height >= fontHeight * 3;
-        var y = threeRows ? height / 6 : height / 4;
-        var color = GlucoseLogic.readingColor(reading, now);
         GlucoseDisplay.centered(dc, (width - arrowWidth) / 2, y, font, metric, color);
         GlucoseDisplay.trend(dc, (width + metricWidth) / 2, y, 10, reading["trend"], color);
-        GlucoseDisplay.centered(dc, width / 2, threeRows ? height / 2 : height * 3 / 4, font,
-            age, GlucoseLogic.GREY);
+        GlucoseDisplay.centered(dc, width / 2, ageY, font, age, GlucoseLogic.GREY);
         var alarm = WatchState.currentAlarm(_state, now);
         if (threeRows && alarm != null) {
-            GlucoseDisplay.centered(dc, width / 2, height * 5 / 6, font,
-                AlarmLogic.label(alarm, true),
+            var alarmY = height * 5 / 6;
+            GlucoseDisplay.centered(dc, width / 2, alarmY, font,
+                GlucoseDisplay.fitted(dc, font, [AlarmLogic.label(alarm, true), AlarmLogic.labels(alarm)[2]],
+                    rowWidth(dc, alarmY, fontHeight)),
                 alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE);
         }
+    }
+
+    // Width a line at row y of this field can use. On a round screen the field is placed by the edges
+    // the bezel covers (its obscurity flags), and the line keeps clear of the bezel.
+    private function rowWidth(dc, y, textHeight) {
+        var settings = System.getDeviceSettings();
+        var flags = getObscurityFlags();
+        var fw = dc.getWidth();
+        var fh = dc.getHeight();
+        var fx = GlucoseDisplay.fieldOrigin(settings.screenWidth, fw,
+            (flags & OBSCURE_LEFT) != 0, (flags & OBSCURE_RIGHT) != 0);
+        var fy = GlucoseDisplay.fieldOrigin(settings.screenHeight, fh,
+            (flags & OBSCURE_TOP) != 0, (flags & OBSCURE_BOTTOM) != 0);
+        return GlucoseDisplay.fieldLineWidth(settings.screenWidth, settings.screenHeight, fx, fy, fw, y,
+            textHeight, settings.screenShape == System.SCREEN_SHAPE_ROUND);
     }
 }

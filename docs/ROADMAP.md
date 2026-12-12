@@ -6,15 +6,9 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 Gaps against the spec's W1 to W13 come from a code-only read on 2026-12-10 (nothing compiled yet); each
 cited line was checked against the source before it was written here.
 
-## RM5 — Clipped text on every surface
-
-**State:** unattended. **Owner:** lead. Screenshots of all six targets are in `README.md`. Still to check: the
-glance on the five larger targets, the field in smaller activity layouts (two and three fields), and an
-active alarm in the full app, for clipped unit, age and alarm text.
-
 ## RM6 — On a watch
 
-**State:** after RM5. **Owner:** the owner. Sideload, then what `README.md` lists for hardware: millisecond Longs
+**State:** waits until 2026-12-19, to ask the owner whether it ran on a watch. **Owner:** the owner. Sideload, then what `README.md` lists for hardware: millisecond Longs
 through native dictionaries, snapshot order and alarm receipts across source switches and restarts.
 
 ## RM7 — GlucoPhone's Garmin adapter
@@ -36,9 +30,9 @@ eight receipts.
 
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
-**State:** unattended, after RM5. **Owner:** lead. The glance draws the alarm label only with three rows
-(`source/watch/GlucoView.mc:132`), the field likewise (`source/field/GlucoFieldApp.mc:104-109`). W9 says
-show it; a compact marker where text does not fit.
+**State:** unattended. **Owner:** lead. The glance draws the alarm label only with three rows
+(`source/watch/GlucoView.mc:141`), the field likewise (`source/field/GlucoFieldApp.mc:113`). W9 says
+show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the shortest, "High!").
 
 ## RM11 — Demo on by default on a fresh install (W4, W11)
 
@@ -55,10 +49,19 @@ phone app it talks to; write down whether that is the pairing, or what clears th
 
 ## RM13 — Watch app: unit beside the value (W6)
 
-**State:** unattended, after RM5. **Owner:** lead. The app draws the unit on the age line
+**State:** unattended. **Owner:** lead. The app draws the unit on the age line
 (`source/watch/GlucoView.mc:61-62`); W6 says next to the reading.
 
 ## RM14 — Optional light palette (W7)
 
 **State:** waits until 2027-03-01, to ask whether a light surface is wanted. **Owner:** lead. The spec's light variant is optional and no
 surface here is light.
+
+## RM15 — Data field in multi-field layouts, on screen
+
+**State:** unattended. **Owner:** lead. RM5 fitted each field line to the round screen by the field's place,
+read from its obscurity flags, and tested the widths against the layouts in the device profiles
+(`simulator.json`). Still to see on the simulator: the field in the two-, three- and four-field layouts
+(Data Fields menu), and an alarm in a full-screen field after the label steps down. Also the alarm in the
+full app on the touch watches (Venu 3, vívoactive 5), where neither Return nor a click picked "Use phone
+data" in the simulator's menu.

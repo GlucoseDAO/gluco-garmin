@@ -4,6 +4,20 @@ Newest first.
 
 ## Unreleased
 
+- Text kept inside the round screen (RM5). On fr265 the full app's "Warning: High (Acknowledged)" was cut
+  at both edges. The app now measures the round screen's width at the alarm line and draws the longest
+  label that fits: "Warning: High (Acknowledged)", then "Warning High (Ack)", then "High (Ack)" ("High!"
+  before an acknowledgement); "Select to acknowledge" steps down to "Select: ack". The data field places
+  itself on the screen by the edges the bezel covers and checks each of its lines against the screen's width
+  at that row, so a top, bottom or half-width field in a multi-field layout no longer draws into the bezel;
+  where the value and unit do not fit it shows the value alone. Two tests cover the labels and widths (the
+  field one was mutation-checked); 14/14 passed on all six simulators. Checked by eye on the simulator: the
+  glance on the five larger targets, the full-screen field on all six (unchanged), and the acknowledged alarm
+  on fenix847mm, fr265, fr965 and venu3. Multi-field layouts were checked by the widths their device profiles
+  give, not on screen (RM15).
+- `scripts/sim.sh`: `CIQ_KEYS` and `CIQ_AFTER` press keys before and after the phone message, and
+  `CIQ_FRESH=1` clears the simulator's stored app state, so the app starts in demo with no alarm. The
+  screenshots README shows the glances of the five larger targets and the fr265 acknowledged alarm.
 - All six targets: the SDK tests passed 12/12 on the simulator for fenix847mm, fr265, fr965, venu3 and
   vivoactive5, as on fenix7. `README.md` shows each one's full app and data field with a synthetic
   reading. `sim.sh` finds the Phone App Message dialog by its title, because its position changes with

@@ -67,12 +67,21 @@ class GlucoView extends WatchUi.View {
             plotted ? "Forecast +" + snapshot["forecast"]["horizon_min"].toString() + " min" :
                 "No forecast", GlucoseLogic.GREY);
         var alarm = state == null ? null : WatchState.currentAlarm(state, now);
-        GlucoseDisplay.centered(dc, center, height * 79 / 100, Graphics.FONT_XTINY,
-            AlarmLogic.label(alarm, false), alarm == null ?
-                GlucoseLogic.GREY : (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
+        var small = Graphics.FONT_XTINY;
+        var smallHeight = dc.getFontHeight(small);
+        var round = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
+        var alarmY = height * 79 / 100;
+        GlucoseDisplay.centered(dc, center, alarmY, small,
+            GlucoseDisplay.fitted(dc, small, AlarmLogic.labels(alarm),
+                GlucoseDisplay.lineWidth(width, height, alarmY, smallHeight, round)),
+            alarm == null ? GlucoseLogic.GREY :
+                (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
         if (alarm != null && !alarm["acknowledged"]) {
-            GlucoseDisplay.centered(dc, center, height * 87 / 100, Graphics.FONT_XTINY,
-                "Select to acknowledge", GlucoseLogic.WHITE);
+            var hintY = height * 87 / 100;
+            GlucoseDisplay.centered(dc, center, hintY, small,
+                GlucoseDisplay.fitted(dc, small, ["Select to acknowledge", "Select: ack"],
+                    GlucoseDisplay.lineWidth(width, height, hintY, smallHeight, round)),
+                GlucoseLogic.WHITE);
         }
     }
 }
