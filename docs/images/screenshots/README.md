@@ -46,12 +46,14 @@ state for every app (its `sys.nfm` and the PRG's data files), so the app starts 
 acknowledged alarm was taken on a button watch with:
 
 ```bash
-CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json \
+CIQ_KEY_DELAY=6 CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json \
     CIQ_AFTER="Return Return" ./scripts/sim.sh "$CIQ_SDK" fr265 bin/gluco-fr265.prg docs/images/screenshots/fr265-app-alarm-acked.jpg
 ```
 
-Return opens the menu, picks "Use phone data" and closes the "no data connection" dialog; after the message,
-Select acknowledges and Return closes the dialog again. On the touch watches (Venu 3, vívoactive 5) neither
+Return opens the menu, picks "Use phone data" and closes the simulator's "no data connection" dialogs; after
+the message, Select acknowledges and Return closes the dialog again. Since the background service stopped
+crashing (2026-12-12) the simulator raises one more dialog before the message, hence the fourth Return, and with
+3 s between keys the capture could come before the redraw. On the touch watches (Venu 3, vívoactive 5) neither
 Return nor a click picked the menu item in the simulator, so they have no alarm capture. `CIQ_GLANCE=1` makes the simulator open the glance and `CIQ_GLANCE=0` the full app; this is the
 simulator's Glance Launch Mode, which is kept in `~/.Garmin/ConnectIQ/simulator.ini`. `sim.sh` starts the simulator under Xvfb, loads the PRG and captures the simulator window. On a host with
 a recent C library and a display, leave `CIQ_IMAGE` unset.

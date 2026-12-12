@@ -13,6 +13,8 @@ class GlucoApp extends Application.AppBase {
     private var _requestNeeded = true;
     private var _lastSend = 0l;
     private var _ackIndex = 0;
+    // The background process may not use WatchUi; the system asks it, and only it, for the service.
+    private var _background = false;
 
     function initialize() {
         AppBase.initialize();
@@ -27,6 +29,7 @@ class GlucoApp extends Application.AppBase {
     }
 
     function getServiceDelegate() as [System.ServiceDelegate] {
+        _background = true;
         return [new GlucoLinkService()];
     }
 
@@ -48,7 +51,7 @@ class GlucoApp extends Application.AppBase {
 
     function onStorageChanged() as Void {
         // A glance may be redrawn by the system even without a foreground view.
-        WatchUi.requestUpdate();
+        if (!_background) { WatchUi.requestUpdate(); }
     }
 
     function show() {

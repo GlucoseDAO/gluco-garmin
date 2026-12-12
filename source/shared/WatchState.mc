@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Lang;
 import Toybox.Time;
 
 (:background, :glance)
@@ -7,6 +8,9 @@ module WatchState {
     const BACKGROUND = "snapshot.background.v1";
     const DEMO = "demo.enabled";
     const ACTIONS = "alarms.actions.v1";
+    // Alarm IDs kept per map: the spec's eight receipts, the current alarm and room for those pending.
+    const ALARM_IDS = 16;
+    const PENDING_ACKS = 8;
 
     function nowMs() {
         return Time.now().value().toLong() * 1000l;
@@ -55,6 +59,31 @@ module WatchState {
         return migrated;
     }
 
+    // A history entry is [confirmed, stamp ms]; installs before RM9 stored the bare Boolean, stamp 0.
+    function confirmed(entry) {
+        return entry instanceof Array ? entry[0] : entry == true;
+    }
+
+    function stamp(entry) {
+        if (entry instanceof Array) { return entry[1]; }
+        return entry instanceof Long || entry instanceof Number ? entry : 0l;
+    }
+
+    // Keeps the newest `limit` entries by stamp; returns the same map when nothing is dropped.
+    function pruned(map, limit) {
+        if (map.size() <= limit) { return map; }
+        var result = LinkLogic.copy(map);
+        while (result.size() > limit) {
+            var ids = result.keys();
+            var oldest = ids[0];
+            for (var i = 1; i < ids.size(); i += 1) {
+                if (stamp(result[ids[i]]) < stamp(result[oldest])) { oldest = ids[i]; }
+            }
+            result.remove(oldest);
+        }
+        return result;
+    }
+
     function mergeAlarmHistory(first, second) {
         if (second.size() == 0) { return first; }
         if (first.size() == 0) { return second; }
@@ -62,9 +91,14 @@ module WatchState {
         var ids = second.keys();
         for (var i = 0; i < ids.size(); i += 1) {
             var id = ids[i];
-            if (!merged.hasKey(id) || second[id]) { merged[id] = second[id]; }
+            var mine = merged[id];
+            var theirs = second[id];
+            if (mine == null || (confirmed(theirs) && !confirmed(mine)) ||
+                (confirmed(theirs) == confirmed(mine) && stamp(theirs) > stamp(mine))) {
+                merged[id] = theirs;
+            }
         }
-        return merged;
+        return pruned(merged, ALARM_IDS);
     }
 
     function load() {
@@ -114,23 +148,24 @@ module WatchState {
     }
 
     function recordSnapshot(inbox, snapshot) {
-        // Presence means acknowledged. True additionally means a receipt confirmed the ack.
+        // Presence means acknowledged; confirmed means a receipt confirmed the ack. The stamp is the
+        // newest snapshot that named the ID, so the IDs the phone still lists are the last pruned.
         var history = inbox["alarms"];
+        var sent = snapshot["sent_ms"];
         var receipts = snapshot["ack_ids"];
         if (receipts != null) {
             for (var i = 0; i < receipts.size(); i += 1) {
-                var id = receipts[i];
-                if (history[id] == true) { continue; }
                 if (history == inbox["alarms"]) { history = LinkLogic.copy(history); }
-                history[id] = true;
+                history[receipts[i]] = [true, sent];
             }
         }
         var alarm = snapshot["alarm"];
-        if (alarm != null && alarm["acknowledged"] && !history.hasKey(alarm["id"])) {
+        if (alarm != null && alarm["acknowledged"]) {
+            var id = alarm["id"];
             if (history == inbox["alarms"]) { history = LinkLogic.copy(history); }
-            history[alarm["id"]] = false;
+            history[id] = [confirmed(history[id]), sent];
         }
-        return {"snapshot" => snapshot, "alarms" => history};
+        return {"snapshot" => snapshot, "alarms" => pruned(history, ALARM_IDS)};
     }
 
     function pendingAcks(state) {
@@ -138,7 +173,7 @@ module WatchState {
         var history = state["inbox"]["alarms"];
         var remaining = [];
         for (var i = 0; i < pending.size(); i += 1) {
-            if (history[pending[i]["alarm_id"]] != true) { remaining.add(pending[i]); }
+            if (!confirmed(history[pending[i]["alarm_id"]])) { remaining.add(pending[i]); }
         }
         return remaining;
     }
@@ -175,8 +210,9 @@ module WatchState {
         var prompted = state["actions"]["prompted"];
         if (alarm == null || alarm["acknowledged"] || prompted.hasKey(alarm["id"])) { return null; }
         prompted = LinkLogic.copy(prompted);
-        prompted[alarm["id"]] = true;
-        return {"prompted" => prompted, "pending" => pendingAcks(state)};
+        // The alarm's time orders the map; older installs stored true, which prunes first.
+        prompted[alarm["id"]] = alarm["t_ms"];
+        return {"prompted" => pruned(prompted, ALARM_IDS), "pending" => pendingAcks(state)};
     }
 
     function acknowledgeAlarm(state, id, now, supported) {
@@ -188,6 +224,8 @@ module WatchState {
         var pending = pendingAcks(state);
         pending.add({"v" => LinkLogic.VERSION, "type" => "alarm_ack", "source" => snapshotOf(state)["source"],
             "alarm_id" => id, "t_ms" => now.toLong()});
+        // The phone can confirm at most eight IDs at once; the oldest unconfirmed ack gives way.
+        if (pending.size() > PENDING_ACKS) { pending = pending.slice(-PENDING_ACKS, null); }
         return {"prompted" => state["actions"]["prompted"], "pending" => pending};
     }
 

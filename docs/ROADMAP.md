@@ -14,15 +14,9 @@ through native dictionaries, snapshot order and alarm receipts across source swi
 
 ## RM8 — Acknowledgements retried while the app is closed (W10)
 
-**State:** unattended. **Owner:** lead. `GlucoApp.tick` (`source/watch/GlucoApp.mc:78`) sends pending
+**State:** unattended. **Owner:** lead. `GlucoApp.tick` (`source/watch/GlucoApp.mc:79`) sends pending
 `alarm_ack`s only while the view is shown and demo is off, so an acknowledgement waits until the app is
 next opened. W10: kept until the phone confirms it.
-
-## RM9 — Bounded alarm state in storage (W9, W10)
-
-**State:** unattended. **Owner:** lead. The `prompted` map (`source/shared/WatchState.mc:173-180`) and the alarm
-history (`recordSnapshot`, `:116-134`) are never pruned. Keep the newest few IDs, at least the spec's
-eight receipts.
 
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
@@ -33,7 +27,7 @@ show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the
 ## RM11 — Demo on by default on a fresh install (W4, W11)
 
 **State:** unattended. **Owner:** lead. `demoEnabled()` reads true until the user chooses phone data
-(`source/shared/WatchState.mc:195`), and `README.md` says so on purpose. W11 asks for an explicit
+(`source/shared/WatchState.mc:232`), and `README.md` says so on purpose. W11 asks for an explicit
 demo; the Wear OS app's behaviour is read first, and a difference either fixed here or proposed to the
 Android repository's lead as a spec change.
 

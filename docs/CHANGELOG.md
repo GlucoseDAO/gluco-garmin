@@ -4,6 +4,18 @@ Newest first.
 
 ## Unreleased
 
+- Alarm state in storage is bounded (RM9). The alarm history and the map of alarms already prompted keep
+  the 16 newest IDs, room for the spec's eight receipts, the current alarm and those pending; an ID the
+  phone lists again in `ack_ids` counts as new, so the receipts the phone still sends are kept. Pending
+  acknowledgements keep the newest eight, as many as one snapshot can confirm. History entries now carry the
+  time of the snapshot that named them; entries stored before are still read, and go first. A test covers it
+  (mutation-checked); 15/15 passed on all six simulators, and the acknowledged alarm and the field on screen
+  are as before.
+- The background service no longer crashes when storage changes. `onStorageChanged` asked WatchUi to redraw
+  in the background process, which may not use it (Permission Required, seen in the simulator's log), so
+  the service that takes phone snapshots while the app is closed died after each write. The redraw now runs
+  outside the background process only. With it, the acknowledged-alarm capture needs a fourth Return and 6 s
+  between keys.
 - Watch link synced from the Android trunk (9352aea), still version 1. It adds W14, packages installed from
   the phone; W14 is optional and only the Wear OS full build takes it. It does not apply here: a Connect IQ
   app is installed and updated through Garmin's store or a sideload, and the phone app cannot push one.

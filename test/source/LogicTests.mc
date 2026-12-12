@@ -338,3 +338,65 @@ function fitsFieldLines(logger as Test.Logger) as Boolean {
     Test.assertEqual(208, GlucoseDisplay.fieldLineWidth(260, 260, 0, 0, 260, 13, 26, false));
     return true;
 }
+
+// RM9: alarm IDs, prompts and pending acks stay bounded; the IDs the phone still lists are kept.
+(:test)
+function boundsAlarmState(logger as Test.Logger) as Boolean {
+    var now = 1760000120000l;
+    var message = fixture(now);
+    message.remove("alarm");
+    var inbox = WatchState.emptyInbox();
+    var previous = null;
+    for (var batch = 0; batch < 3; batch += 1) {
+        var ids = [];
+        for (var i = 0; i < 8; i += 1) { ids.add("r" + (batch * 8 + i)); }
+        message["ack_ids"] = ids;
+        message["sent_ms"] = now + batch;
+        inbox = WatchState.apply(message, previous, inbox, now);
+        previous = inbox["snapshot"];
+    }
+    Test.assertEqual(16, inbox["alarms"].size());
+    Test.assert(!inbox["alarms"].hasKey("r7"));
+    Test.assert(inbox["alarms"].hasKey("r8") && inbox["alarms"].hasKey("r23"));
+    // Listed again, the oldest receipts are the newest and outlive the batch after them.
+    message["ack_ids"] = ["r8", "r9"];
+    message["sent_ms"] = now + 3;
+    inbox = WatchState.apply(message, previous, inbox, now);
+    message["ack_ids"] = ["n0", "n1"];
+    message["sent_ms"] = now + 4;
+    inbox = WatchState.apply(message, inbox["snapshot"], inbox, now);
+    Test.assert(inbox["alarms"].hasKey("r8") && inbox["alarms"].hasKey("r9") && inbox["alarms"].hasKey("n1"));
+    // Two of r10 to r15, the oldest stamps left, gave way; ties fall in any order.
+    var left = 0;
+    for (var i = 10; i < 16; i += 1) { if (inbox["alarms"].hasKey("r" + i)) { left += 1; } }
+    Test.assertEqual(4, left);
+
+    // Entries stored before RM9 are bare Booleans: still read, and pruned first.
+    var legacy = {"old" => true, "local" => false};
+    var merged = WatchState.mergeAlarmHistory(legacy, inbox["alarms"]);
+    Test.assertEqual(16, merged.size());
+    Test.assert(!merged.hasKey("old") && !merged.hasKey("local"));
+    Test.assert(WatchState.confirmed(true) && !WatchState.confirmed(false) && !WatchState.confirmed(null));
+    merged = WatchState.mergeAlarmHistory({"a" => false}, {"a" => [true, 5l]});
+    Test.assert(WatchState.confirmed(merged["a"]));
+    merged = WatchState.mergeAlarmHistory({"a" => [true, 5l]}, {"a" => [false, 9l]});
+    Test.assertEqual(5l, WatchState.stamp(merged["a"]));
+
+    var prompted = {"legacy" => true};
+    for (var i = 0; i < 20; i += 1) { prompted["p" + i] = now + i; }
+    prompted = WatchState.pruned(prompted, WatchState.ALARM_IDS);
+    Test.assertEqual(16, prompted.size());
+    Test.assert(!prompted.hasKey("legacy") && !prompted.hasKey("p3") && prompted.hasKey("p4"));
+
+    var state = {"inbox" => WatchState.apply(fixture(now), null, WatchState.emptyInbox(), now),
+        "actions" => WatchState.emptyActions()};
+    for (var i = 0; i < 8; i += 1) {
+        state["actions"]["pending"].add({"v" => 1, "type" => "alarm_ack", "source" => "sensor-1",
+            "alarm_id" => "old" + i, "t_ms" => now - 1000 + i});
+    }
+    var actions = WatchState.acknowledgeAlarm(state, "a1", now, true);
+    Test.assertEqual(8, actions["pending"].size());
+    Test.assertEqual("old1", actions["pending"][0]["alarm_id"]);
+    Test.assertEqual("a1", actions["pending"][7]["alarm_id"]);
+    return true;
+}
