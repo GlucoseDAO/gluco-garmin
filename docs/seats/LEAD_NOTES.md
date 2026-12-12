@@ -26,6 +26,18 @@ It is closed; everything open is this seat's. It left the SDK manager CLI, logge
 `imagemagick` and `xdotool` in `~/.pixi/bin` (unused). Kit issues it filed: #1086 (the adoption retro),
 #1087 (the refused punch-in), #1095 (two sessions in one clone; this seat commented).
 
+## Acting duties (since 2026-12-11)
+
+- milestones (the pm's): the `state` post in `#gluco-garmin>state` is kept from `LEAD_STATE.md`
+  (`watchdog.py keep lead state ...`); post one line in `#gluco-garmin>milestones` per landed result.
+- upstream-index (the liaison's): nothing to watch, since the app has no package-index dependencies. Kept
+  undeclared.
+
+## GlucoPhone releases
+
+Read through v0.1.27 (2026-12-12): the spec is unchanged since a6d2910, so the app is compatible. No
+release ships a Garmin bridge (RM7, urgent, glucowatch/builder).
+
 ## The owner's steps
 
 - RM6: sideload onto a watch, once RM5 looks right.
