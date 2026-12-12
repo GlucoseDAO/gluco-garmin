@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The unit sits beside the reading in the app (RM13, W6): "7.0 mmol/L ↗" on one line, the unit small on the
+  value's baseline and the arrow after it, centred together; the line below keeps only the age. Seen on all six
+  simulators, in mmol/L and in mg/dL on the fēnix 7; the app screenshots are retaken (the two touch watches with
+  the synthetic phone message, since a key cannot pick the menu's demo there).
 - A new phone's alarms are not taken for the old phone's (RM12, W10). Connect IQ does not say which phone a
   message came from, and GlucoPhone numbers alarms from `a1` on each pairing. Before, a watch moved to a new
   phone could show that phone's first alarms as already acknowledged and not prompt for them, and could resend

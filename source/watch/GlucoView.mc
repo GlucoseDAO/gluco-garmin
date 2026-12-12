@@ -60,13 +60,25 @@ class GlucoView extends WatchUi.View {
         var unit = LinkLogic.settingsOf(snapshot)["unit"];
         var value = GlucoseLogic.formatValue(reading["mgdl"], unit);
         var color = GlucoseLogic.readingColor(reading, now);
+        // W6 (RM13): the unit beside the value, on its baseline, then the trend; centred as one group.
         var valueFont = Graphics.FONT_LARGE;
-        var arrowOffset = reading["trend"] == 0 ? 0 : width / 18;
-        GlucoseDisplay.centered(dc, center - arrowOffset, height * 31 / 100, valueFont, value, color);
-        GlucoseDisplay.trend(dc, center + dc.getTextWidthInPixels(value, valueFont) / 2,
-            height * 31 / 100, width / 13, reading["trend"], color);
+        var unitFont = Graphics.FONT_XTINY;
+        var valueY = height * 31 / 100;
+        var gap = width / 40;
+        var span = width / 13;
+        var valueWidth = dc.getTextWidthInPixels(value, valueFont);
+        var unitWidth = dc.getTextWidthInPixels(unit, unitFont);
+        // An arrow reaches span / 2 + span / 5 either side of its centre (a double arrow's two shafts).
+        var arrowWidth = reading["trend"] == 0 ? 0 : gap + span * 7 / 5;
+        var left = center - (valueWidth + gap + unitWidth + arrowWidth) / 2;
+        GlucoseDisplay.centered(dc, left + valueWidth / 2, valueY, valueFont, value, color);
+        var unitY = valueY + dc.getFontHeight(valueFont) / 2 - Graphics.getFontDescent(valueFont) -
+            dc.getFontHeight(unitFont) / 2 + Graphics.getFontDescent(unitFont);
+        var unitLeft = left + valueWidth + gap;
+        GlucoseDisplay.centered(dc, unitLeft + unitWidth / 2, unitY, unitFont, unit, GlucoseLogic.GREY);
+        GlucoseDisplay.trend(dc, unitLeft + unitWidth + gap + span * 7 / 10, valueY, span, reading["trend"], color);
         GlucoseDisplay.centered(dc, center, height * 42 / 100, Graphics.FONT_SMALL,
-            unit + " / " + GlucoseDisplay.ageStatus(snapshot, now), GlucoseLogic.GREY);
+            GlucoseDisplay.ageStatus(snapshot, now), GlucoseLogic.GREY);
 
         var plotted = GlucoseDisplay.graph(dc, snapshot, now, width / 7, height * 50 / 100,
             width * 5 / 7, height * 16 / 100, true);

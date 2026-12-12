@@ -43,8 +43,17 @@ same delivery path the app uses for phone messages. It is driven with `xdotool`:
 positions, and the dialog is found by its title. `CIQ_KEYS="KEY ..."` presses xdotool keys before the message and `CIQ_AFTER` after it,
 `CIQ_KEY_DELAY` seconds apart (3); Return is the select button. `CIQ_FRESH=1` clears the simulator's stored
 state for every app (its `sys.nfm` and the PRG's data files), so the app starts waiting for phone data with
-no alarm (since RM11; the demo captures above were taken when a fresh install started in demo, and on a button
-watch the menu's "Start demo" gives the same now). The acknowledged alarm is taken on a button watch with:
+no alarm (since RM11). The full app's demo captures go through the menu on a button watch:
+
+```bash
+CIQ_KEY_DELAY=6 CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return Return Down Return" \
+    ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-fenix7.prg docs/images/screenshots/fenix7-app.jpg
+```
+
+Two Returns close the dialogs, the third opens the menu, and Down and Return pick "Start demo". On the Venu 3
+and vívoactive 5 the menu opens but a key does not pick an item, which takes a tap, so their app captures
+show the synthetic phone message instead (`CIQ_KEYS="Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json`).
+The acknowledged alarm is taken on a button watch with:
 
 ```bash
 CIQ_KEY_DELAY=6 CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json \

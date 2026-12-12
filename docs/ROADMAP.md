@@ -24,13 +24,8 @@ phone shown, an acknowledgement received by it; a step short of RM6, not a subst
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
 **State:** unattended. **Owner:** lead. The glance draws the alarm label only with three rows
-(`source/watch/GlucoView.mc:148`), the field likewise (`source/field/GlucoFieldApp.mc:113`). W9 says
+(`source/watch/GlucoView.mc:160`), the field likewise (`source/field/GlucoFieldApp.mc:113`). W9 says
 show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the shortest, "High!").
-
-## RM13 — Watch app: unit beside the value (W6)
-
-**State:** unattended. **Owner:** lead. The app draws the unit on the age line
-(`source/watch/GlucoView.mc:68-69`); W6 says next to the reading.
 
 ## RM14 — Optional light palette (W7)
 
