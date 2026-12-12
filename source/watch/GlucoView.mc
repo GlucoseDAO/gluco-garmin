@@ -155,12 +155,16 @@ class GlucoGlance extends WatchUi.GlanceView {
             threeRows ? height / 6 : height / 4, font, value, color);
         GlucoseDisplay.trend(dc, (columnWidth + valueWidth) / 2,
             threeRows ? height / 6 : height / 4, 10, reading["trend"], color);
-        GlucoseDisplay.centered(dc, columnWidth / 2,
-            threeRows ? height / 2 : height * 3 / 4, font, age, GlucoseLogic.GREY);
         if (threeRows) {
-            GlucoseDisplay.centered(dc, columnWidth / 2, height * 5 / 6, font, alarmLabel,
-                alarm == null ? GlucoseLogic.GREY :
-                    (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE));
+            GlucoseDisplay.centered(dc, columnWidth / 2, height / 2, font, age, GlucoseLogic.GREY);
+            GlucoseDisplay.centered(dc, columnWidth / 2, height * 5 / 6, font, alarmLabel, AlarmLogic.color(alarm));
+        } else if (alarm != null) {
+            // W9 (RM10): two rows show a current alarm in the age's place; a current alarm's reading is fresh.
+            GlucoseDisplay.centered(dc, columnWidth / 2, height * 3 / 4, font,
+                GlucoseDisplay.fitted(dc, font, AlarmLogic.compactLabels(alarm), columnWidth - 4),
+                AlarmLogic.color(alarm));
+        } else {
+            GlucoseDisplay.centered(dc, columnWidth / 2, height * 3 / 4, font, age, GlucoseLogic.GREY);
         }
         if (canPlot) {
             GlucoseDisplay.graph(dc, snapshot, now, columnWidth + 2, height / 4,

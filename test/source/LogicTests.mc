@@ -310,6 +310,16 @@ function fitsAlarmLabels(logger as Test.Logger) as Boolean {
     alarm["kind"] = "high";
     Test.assertEqual("High!", AlarmLogic.labels(alarm)[2]);
     Test.assert(labels[0].length() > labels[1].length() && labels[1].length() > labels[2].length());
+    // RM10 (W9): a two-row glance or field shows the compact label, else the marker.
+    alarm["level"] = "warning";
+    var compact = AlarmLogic.compactLabels(alarm);
+    Test.assertEqual(2, compact.size());
+    Test.assertEqual("Warning: High", compact[0]);
+    Test.assertEqual("High!", compact[1]);
+    Test.assertEqual("No alarm", AlarmLogic.compactLabels(null)[0]);
+    Test.assertEqual(GlucoseLogic.ORANGE, AlarmLogic.color(alarm));
+    alarm["level"] = "urgent";
+    Test.assertEqual(GlucoseLogic.RED, AlarmLogic.color(alarm));
 
     Test.assertEqual(260, GlucoseDisplay.lineWidth(260, 260, 205, 20, false));
     // Through the middle: the whole diameter less the 10 % margin, less the text's own height.

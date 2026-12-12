@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- The alarm shows on short glances and fields too (RM10, W9). With room for two rows, a current alarm takes
+  the age's row in its colour ("Warning: High", or "High!" where that does not fit); a current alarm's reading
+  is at most 10 minutes old. A one-line field puts "High!" after the value where it fits. Before, only a
+  three-row glance or field showed the alarm. The labels are tested (18/18 on all six simulators); the six
+  targets' glances have three rows, so the two-row layout is still to be seen in a multi-field layout (RM15).
 - The unit sits beside the reading in the app (RM13, W6): "7.0 mmol/L ↗" on one line, the unit small on the
   value's baseline and the arrow after it, centred together; the line below keeps only the age. Seen on all six
   simulators, in mmol/L and in mg/dL on the fēnix 7; the app screenshots are retaken (the two touch watches with

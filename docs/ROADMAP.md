@@ -21,12 +21,6 @@ build with `files/garmin-tethered` uses Connect IQ's ADB route: `adb forward tcp
 simulator's host, then the simulator's Connection > Start (Ctrl-F1) with the watch app loaded. A snapshot from the
 phone shown, an acknowledgement received by it; a step short of RM6, not a substitute.
 
-## RM10 — Alarm shown on two-row glances and narrow fields (W9)
-
-**State:** unattended. **Owner:** lead. The glance draws the alarm label only with three rows
-(`source/watch/GlucoView.mc:160`), the field likewise (`source/field/GlucoFieldApp.mc:113`). W9 says
-show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the shortest, "High!").
-
 ## RM14 — Optional light palette (W7)
 
 **State:** waits until 2027-03-01, to ask whether a light surface is wanted. **Owner:** lead. The spec's light variant is optional and no
@@ -37,6 +31,6 @@ surface here is light.
 **State:** unattended. **Owner:** lead. RM5 fitted each field line to the round screen by the field's place,
 read from its obscurity flags, and tested the widths against the layouts in the device profiles
 (`simulator.json`). Still to see on the simulator: the field in the two-, three- and four-field layouts
-(Data Fields menu), and an alarm in a full-screen field after the label steps down. Also the acknowledgement
+(Data Fields menu), and an alarm in a full-screen field after the label steps down; in a two-row field, the alarm in the age's place, and in a one-line field, "High!" after the value (RM10). Also the acknowledgement
 in the full app on the touch watches (Venu 3, vívoactive 5): since RM11 the alarm reaches the Venu 3's screen
 (its labels fit), but Return does not acknowledge it there and a simulator dialog stays over the middle.

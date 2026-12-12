@@ -95,9 +95,20 @@ class GlucoField extends WatchUi.DataField {
             // One line: the value alone when it fits, else the status.
             var middle = height / 2;
             var valueWidth = dc.getTextWidthInPixels(value, font);
-            if (valueWidth + arrowWidth <= rowWidth(dc, middle, fontHeight)) {
-                GlucoseDisplay.centered(dc, (width - arrowWidth) / 2, middle, font, value, color);
-                GlucoseDisplay.trend(dc, (width + valueWidth) / 2, middle, 10, reading["trend"], color);
+            var room = rowWidth(dc, middle, fontHeight);
+            if (valueWidth + arrowWidth <= room) {
+                // W9 (RM10): a current alarm's marker follows the value where it fits.
+                var alarm = WatchState.currentAlarm(_state, now);
+                var marker = alarm == null ? "" : " " + AlarmLogic.labels(alarm)[2];
+                var markerWidth = dc.getTextWidthInPixels(marker, font);
+                if (valueWidth + arrowWidth + markerWidth > room) { marker = ""; markerWidth = 0; }
+                var left = (width - valueWidth - arrowWidth - markerWidth) / 2;
+                GlucoseDisplay.centered(dc, left + valueWidth / 2, middle, font, value, color);
+                GlucoseDisplay.trend(dc, left + valueWidth, middle, 10, reading["trend"], color);
+                if (markerWidth > 0) {
+                    GlucoseDisplay.centered(dc, left + valueWidth + arrowWidth + markerWidth / 2, middle, font,
+                        marker, AlarmLogic.color(alarm));
+                }
                 return;
             }
             var status = GlucoseLogic.status(snapshot, now);
@@ -108,8 +119,15 @@ class GlucoField extends WatchUi.DataField {
         }
         GlucoseDisplay.centered(dc, (width - arrowWidth) / 2, y, font, metric, color);
         GlucoseDisplay.trend(dc, (width + metricWidth) / 2, y, 10, reading["trend"], color);
-        GlucoseDisplay.centered(dc, width / 2, ageY, font, age, GlucoseLogic.GREY);
         var alarm = WatchState.currentAlarm(_state, now);
+        if (!threeRows && alarm != null) {
+            // W9 (RM10): two rows show a current alarm in the age's place; a current alarm's reading is fresh.
+            GlucoseDisplay.centered(dc, width / 2, ageY, font,
+                GlucoseDisplay.fitted(dc, font, AlarmLogic.compactLabels(alarm), rowWidth(dc, ageY, fontHeight)),
+                AlarmLogic.color(alarm));
+            return;
+        }
+        GlucoseDisplay.centered(dc, width / 2, ageY, font, age, GlucoseLogic.GREY);
         if (threeRows && alarm != null) {
             var alarmY = height * 5 / 6;
             GlucoseDisplay.centered(dc, width / 2, alarmY, font,

@@ -10,9 +10,10 @@ The watch app, glance and data field compile for all six target watches and pass
 - A fresh install waits for the phone instead of starting in demo, as the Wear OS app does; the demo is one menu item away ✅ (RM11).
 - A new phone's alarms are no longer mistaken for the old phone's, which reuse the same IDs ✅ (RM12; tested; within four hours of a switch still possible).
 - The app shows the unit beside the reading, as the shared requirements ask ✅ (RM13; README screenshots retaken).
+- Short glances and fields show a current alarm too, in place of the age or as "High!" ✅ (RM10; tested, not yet seen in a multi-field layout).
 - GlucoPhone v0.1.21 to v0.1.32: compatible on the wire; the spec's new W14 (packages from the phone) is Wear OS only.
 
 Next:
 1. Try it on a real watch with GlucoPhone full-v0.1.29, the owner's step; waits on a sideload.
-2. Close the gaps against the shared watch requirements, by gluco-garmin/lead: the alarm on small glances and fields (RM10).
-3. See the data field in multi-field layouts on screen, by gluco-garmin/lead (RM15).
+2. See the data field in multi-field layouts on screen, with the short alarm rows, by gluco-garmin/lead (RM15).
+3. Run GlucoPhone's phone bridge against the simulator with glucowatch/builder, from 2026-12-15 (RM16).

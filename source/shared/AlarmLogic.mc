@@ -13,6 +13,17 @@ module AlarmLogic {
         return "High";
     }
 
+    // A short surface's row: the compact label, else the marker. Longest first.
+    function compactLabels(alarm) {
+        var all = labels(alarm);
+        return alarm == null ? all : [label(alarm, true), all[2]];
+    }
+
+    function color(alarm) {
+        return alarm == null ? GlucoseLogic.GREY :
+            (alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE);
+    }
+
     // Longest first: a view draws the first one that fits its line.
     function labels(alarm) {
         if (alarm == null) { return ["No alarm"]; }
