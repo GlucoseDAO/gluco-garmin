@@ -8,7 +8,8 @@ a phone, or a network.
 
 **Status** — The app and the data field compile for all six targets with the
 Connect IQ SDK 9.3.1, and the SDK tests pass on the simulator for each of them. Nothing
-has run on a watch yet. GlucoPhone's Garmin adapter still needs to be implemented.
+has run on a watch yet. GlucoPhone's phone side ships in its full build from
+full-v0.1.29 (Connect IQ Mobile SDK, both app IDs); the F-Droid build has none.
 The open watch app can vibrate for an active alarm. The glance and data field
 display alarm state where it fits.
 

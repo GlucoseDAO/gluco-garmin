@@ -1,5 +1,9 @@
 # GlucoPhone Android adapter
 
+Implemented: `GarminBridge` in glucowatch-extra (d8e5aa1), shipped in GlucoPhone full-v0.1.29. It sends
+each fresh snapshot to both app IDs below on every connected watch and passes the watch's requests and
+acknowledgements to the phone's watch-link session. Not yet run against a watch (RM6).
+
 Implement the Garmin transport alongside the existing Wear OS link. Use
 [watch link v1](WATCH_LINK.md) and keep the binary RFCOMM transport on its
 own version. Put the adapter, Garmin UI, and closed Connect IQ Mobile SDK

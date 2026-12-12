@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- Watch link synced from the Android trunk (9352aea), still version 1. It adds W14, packages installed from
+  the phone; W14 is optional and only the Wear OS full build takes it. It does not apply here: a Connect IQ
+  app is installed and updated through Garmin's store or a sideload, and the phone app cannot push one.
+- GlucoPhone full-v0.1.29 carries the phone side (`GarminBridge`, glucowatch-extra d8e5aa1), so RM7 is
+  done. Read against this repository: it addresses both app IDs, sends the snapshot as Connect IQ maps and
+  hands the watch's messages to the phone's watch-link session. Not yet run against a watch (RM6).
 - Text kept inside the round screen (RM5). On fr265 the full app's "Warning: High (Acknowledged)" was cut
   at both edges. The app now measures the round screen's width at the alarm line and draws the longest
   label that fits: "Warning: High (Acknowledged)", then "Warning High (Ack)", then "High (Ack)" ("High!"

@@ -8,13 +8,9 @@ cited line was checked against the source before it was written here.
 
 ## RM6 — On a watch
 
-**State:** waits until 2026-12-19, to ask the owner whether it ran on a watch. **Owner:** the owner. Sideload, then what `README.md` lists for hardware: millisecond Longs
+**State:** waits until 2026-12-19, to ask the owner whether it ran on a watch. **Owner:** the owner. Sideload, with GlucoPhone
+full-v0.1.29 or later on the phone (its Garmin bridge) and Garmin Connect Mobile, then what `README.md` lists for hardware: millisecond Longs
 through native dictionaries, snapshot order and alarm receipts across source switches and restarts.
-
-## RM7 — GlucoPhone's Garmin adapter
-
-**State:** waits until 2026-12-15, to read glucowatch/builder's progress on the Garmin bridge, which the owner wants in GlucoPhone's next full release (2026-12-12); it is built in glucowatch-extra, not here. **Owner:** glucowatch/lead. This seat
-answers questions on `docs/phone-adapter.md` and runs the shared vectors against each spec change.
 
 ## RM8 — Acknowledgements retried while the app is closed (W10)
 

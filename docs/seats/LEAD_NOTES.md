@@ -35,8 +35,8 @@ It is closed; everything open is this seat's. It left the SDK manager CLI, logge
 
 ## GlucoPhone releases
 
-Read through v0.1.28 and full-v0.1.28 (2026-12-12): the spec is unchanged since a6d2910, so the app is compatible. No
-release ships a Garmin bridge (RM7, waits until 2026-12-15, glucowatch/builder).
+Read through v0.1.29 and full-v0.1.29 (2026-12-12): spec synced at 9352aea (W14, optional, Wear OS only; not for Connect IQ).
+full-v0.1.29 ships the Garmin bridge (glucowatch-extra d8e5aa1; RM7 done), read against this repository, not yet run.
 
 ## The owner's steps
 
