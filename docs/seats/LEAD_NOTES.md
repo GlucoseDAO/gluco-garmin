@@ -35,7 +35,7 @@ It is closed; everything open is this seat's. It left the SDK manager CLI, logge
 
 ## GlucoPhone releases
 
-Read through v0.1.31 and full-v0.1.31 (2026-12-12; 0.1.30 the model list only; 0.1.31 pins extra fd72f39, a Wear OS ADB installer, `garmin/` and spec unchanged). Spec synced at 9352aea (W14, optional, Wear OS only; not for Connect IQ).
+Read through v0.1.32 and full-v0.1.32 (2026-12-12; 0.1.30 the model list only; 0.1.31 pins extra fd72f39, a Wear OS ADB installer, `garmin/` and spec unchanged; 0.1.32 pins extra b0863b0, whose bridge (3807474) passes fresh data on at most once in 10 s, forces a reply at most once in 5 s unless its state changed, sends on a watch's connect, and sends off the main thread; the watch asks only on start, on a capability request, after a failed send and on Request update, and the app's and field's requests differ, so each is answered; spec unchanged). Spec synced at 9352aea (W14, optional, Wear OS only; not for Connect IQ).
 full-v0.1.29 ships the Garmin bridge (glucowatch-extra d8e5aa1; RM7 done), read against this repository, not yet run.
 
 ## The owner's steps
