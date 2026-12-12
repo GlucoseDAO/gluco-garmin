@@ -35,7 +35,7 @@ It is closed; everything open is this seat's. It left the SDK manager CLI, logge
 
 ## GlucoPhone releases
 
-Read through v0.1.27 (2026-12-12): the spec is unchanged since a6d2910, so the app is compatible. No
+Read through v0.1.28 and full-v0.1.28 (2026-12-12): the spec is unchanged since a6d2910, so the app is compatible. No
 release ships a Garmin bridge (RM7, urgent, glucowatch/builder).
 
 ## The owner's steps
