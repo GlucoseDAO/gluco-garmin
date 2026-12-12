@@ -13,6 +13,14 @@ full-v0.1.29 or later on the phone (its Garmin bridge) and Garmin Connect Mobile
 through native dictionaries, snapshot order and alarm receipts across source switches and restarts, and an
 acknowledgement resent by the background service with the app closed (RM8; not reachable in the simulator).
 
+## RM16 — Phone bridge against the simulator, tethered
+
+**State:** waits on glucowatch/builder for the node and the emulator's adb serial (asked in
+`#glucowatch>gluco-garmin`, 2026-12-12). **Owner:** lead, with glucowatch/builder. GlucoPhone's debuggable full
+build with `files/garmin-tethered` uses Connect IQ's ADB route: `adb forward tcp:7381 tcp:7381` on the
+simulator's host, then the simulator's Connection > Start (Ctrl-F1) with the watch app loaded. A snapshot from the
+phone shown, an acknowledgement received by it; a step short of RM6, not a substitute.
+
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
 **State:** unattended. **Owner:** lead. The glance draws the alarm label only with three rows
