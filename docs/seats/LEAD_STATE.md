@@ -7,7 +7,7 @@ The watch app, glance and data field compile for all six target watches and pass
 - Alarm and field text stays inside the round screen; it was cut off on the Forerunner 265 ✅ (RM5).
 - Alarm storage is bounded, and the background service that takes phone data while the app is closed no longer crashes ✅ (RM9).
 - An acknowledged alarm is resent while the app is closed, each time the phone sends data ✅ (RM8; tested, not yet seen on a watch).
-- GlucoPhone v0.1.21 to v0.1.29: compatible on the wire; the spec's new W14 (packages from the phone) is Wear OS only.
+- GlucoPhone v0.1.21 to v0.1.31: compatible on the wire; the spec's new W14 (packages from the phone) is Wear OS only.
 
 Next:
 1. Try it on a real watch with GlucoPhone full-v0.1.29, the owner's step; waits on a sideload.

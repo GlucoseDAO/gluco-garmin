@@ -35,7 +35,7 @@ It is closed; everything open is this seat's. It left the SDK manager CLI, logge
 
 ## GlucoPhone releases
 
-Read through v0.1.30 and full-v0.1.30 (2026-12-12; 0.1.30 changes the model list only, spec and extra pin unchanged). Spec synced at 9352aea (W14, optional, Wear OS only; not for Connect IQ).
+Read through v0.1.31 and full-v0.1.31 (2026-12-12; 0.1.30 the model list only; 0.1.31 pins extra fd72f39, a Wear OS ADB installer, `garmin/` and spec unchanged). Spec synced at 9352aea (W14, optional, Wear OS only; not for Connect IQ).
 full-v0.1.29 ships the Garmin bridge (glucowatch-extra d8e5aa1; RM7 done), read against this repository, not yet run.
 
 ## The owner's steps
