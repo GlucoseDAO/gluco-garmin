@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- Demo only when chosen (RM11, W4, W11). A fresh install used to start in demo; it now waits for the phone,
+  as the Wear OS app does (its D23: made-up numbers only when the person chose demo), and the spec's W4 says
+  not to fill missing live data with demo data. "Waiting for phone" now comes with "Select: demo or update"
+  (or "Select: menu" where that does not fit), and the menu's "Start demo" turns the labelled demo on. A test
+  covers the default; 17/17 passed on all six simulators; seen on the fēnix 7 and Venu 3. The acknowledged-alarm
+  capture needs two Returns before the message, no menu.
 - Acknowledgements are retried while the app is closed (RM8, W10). The background service that takes the
   phone's snapshots now resends one pending acknowledgement each time, in turn, and exits when the send has
   finished; before, they went out only while the app was on screen. The SDK documents Communications for

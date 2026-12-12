@@ -2,9 +2,9 @@
 
 A Connect IQ watch app and glance for the glucose reading, trend, age,
 forecast, and alarm state from GlucoPhone on Android. A separate data field
-shows the reading and age in a running activity. The watch app starts in
-labelled Demo mode with synthetic readings. Demo works without an account,
-a phone, or a network.
+shows the reading and age in a running activity. The watch app starts by
+waiting for the phone; its menu (Select) offers a labelled Demo mode with
+synthetic readings, which works without an account, a phone, or a network.
 
 **Status** — The app and the data field compile for all six targets with the
 Connect IQ SDK 9.3.1, and the SDK tests pass on the simulator for each of them. Nothing
@@ -101,7 +101,7 @@ replays every step of `state.json`. It loads message vectors one at a time
 and loads the state replay as a single resource. The watch and field build
 files omit both the fixtures and the test source. The second script opens the
 built watch app, captures the simulator window to `bin/gluco-DEVICE.jpg`, and
-exits. On a fresh simulator install the watch app displays Demo. Committed
+exits. On a fresh simulator install the watch app shows "Waiting for phone". Committed
 captures, and how they were made, are in
 [docs/images/screenshots](docs/images/screenshots/README.md). Each script
 accepts `--help`.

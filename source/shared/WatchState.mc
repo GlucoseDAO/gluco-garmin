@@ -238,7 +238,13 @@ module WatchState {
         return {"prompted" => state["actions"]["prompted"], "pending" => pending};
     }
 
+    // W4, W11: demo only when the person chose it from the menu; a fresh install waits for the phone,
+    // as the Wear OS app does (its D23).
     function demoEnabled() {
-        return read(DEMO) != false;
+        return demoFrom(read(DEMO));
+    }
+
+    function demoFrom(saved) {
+        return saved == true;
     }
 }

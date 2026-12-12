@@ -47,6 +47,13 @@ class GlucoView extends WatchUi.View {
         if (reading == null) {
             GlucoseDisplay.centered(dc, center, height * 44 / 100, Graphics.FONT_SMALL,
                 GlucoseLogic.status(snapshot, now), GlucoseLogic.GREY);
+            // The menu holds the demo; say so where a fresh install first shows nothing.
+            var hintY = height * 62 / 100;
+            var hintFont = Graphics.FONT_XTINY;
+            var round = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
+            GlucoseDisplay.centered(dc, center, hintY, hintFont, GlucoseDisplay.fitted(dc, hintFont,
+                ["Select: demo or update", "Select: menu"], GlucoseDisplay.lineWidth(width, height, hintY,
+                dc.getFontHeight(hintFont), round)), GlucoseLogic.GREY);
             return;
         }
 

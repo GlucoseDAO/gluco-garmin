@@ -13,7 +13,7 @@ if [[ ${1:-} == --help ]]; then
     printf '(Return is the select button; needs xdotool).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     printf 'CIQ_AFTER="KEY ..." presses keys the same way after the message.\n'
-    printf 'CIQ_FRESH=1 clears the simulator'"'"'s stored app state first (all apps), so the demo is on and no alarm is kept.\n'
+    printf 'CIQ_FRESH=1 clears the simulator'"'"'s stored app state first (all apps), so the app waits for phone data and no alarm is kept.\n'
     exit 0
 fi
 (( $# <= 4 )) || die "Use $0 --help for usage."

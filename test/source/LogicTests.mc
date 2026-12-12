@@ -424,3 +424,12 @@ function retriesAckWhileClosed(logger as Test.Logger) as Boolean {
     Test.assert(WatchState.retryAck(state) == null);
     return true;
 }
+
+// RM11 (W4, W11): demo only when chosen; a fresh install has no saved choice and waits for the phone.
+(:test)
+function demoOnlyWhenChosen(logger as Test.Logger) as Boolean {
+    Test.assert(!WatchState.demoFrom(null));
+    Test.assert(!WatchState.demoFrom(false));
+    Test.assert(WatchState.demoFrom(true));
+    return true;
+}
