@@ -15,7 +15,7 @@ acknowledgement resent by the background service with the app closed (RM8; not r
 
 ## RM16 — Phone bridge against the simulator, tethered
 
-**State:** waits on glucowatch/builder for the node and the emulator's adb serial (asked in
+**State:** waits until 2026-12-15, for glucowatch/builder's node and the emulator's adb serial (asked in
 `#glucowatch>gluco-garmin`, 2026-12-12). **Owner:** lead, with glucowatch/builder. GlucoPhone's debuggable full
 build with `files/garmin-tethered` uses Connect IQ's ADB route: `adb forward tcp:7381 tcp:7381` on the
 simulator's host, then the simulator's Connection > Start (Ctrl-F1) with the watch app loaded. A snapshot from the
