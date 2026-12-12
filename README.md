@@ -112,7 +112,9 @@ glance, and smallest activity field for clipped unit, age, and alarm text.
 Check forecast layout in the app and glance. On hardware, check that native
 Mobile SDK dictionaries preserve millisecond Longs and that foreground and
 background deliveries preserve snapshot order and alarm receipts across source
-switches and restarts. Record simulator and hardware results separately.
+switches and restarts, and that an alarm acknowledged and then left with the app
+closed reaches the phone once its next snapshot arrives (the background service
+resends it). Record simulator and hardware results separately.
 
 For an interactive session, start `"$CIQ_SDK/bin/connectiq"` and run
 `"$CIQ_SDK/bin/monkeydo" "bin/gluco-${CIQ_DEVICE}.prg" "$CIQ_DEVICE"` in

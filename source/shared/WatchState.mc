@@ -178,6 +178,15 @@ module WatchState {
         return remaining;
     }
 
+    // RM8: the background service resends one pending ack per snapshot it takes, while the app is closed.
+    // The snapshot's send time picks which, so each is tried in turn.
+    function retryAck(state) {
+        var pending = pendingAcks(state);
+        var snapshot = snapshotOf(state);
+        if (pending.size() == 0 || snapshot == null) { return null; }
+        return pending[(snapshot["sent_ms"] % pending.size()).toNumber()];
+    }
+
     function currentAlarm(state, now) {
         var snapshot = snapshotOf(state);
         if (snapshot == null || !snapshot["source_state"].equals("ok") ||

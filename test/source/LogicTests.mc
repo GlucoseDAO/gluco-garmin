@@ -400,3 +400,27 @@ function boundsAlarmState(logger as Test.Logger) as Boolean {
     Test.assertEqual("a1", actions["pending"][7]["alarm_id"]);
     return true;
 }
+
+// RM8: the background service resends a pending ack per snapshot, each in turn, until a receipt clears it.
+(:test)
+function retriesAckWhileClosed(logger as Test.Logger) as Boolean {
+    var now = 1760000120000l;
+    var message = fixture(now);
+    var state = {"inbox" => WatchState.apply(message, null, WatchState.emptyInbox(), now),
+        "actions" => WatchState.emptyActions()};
+    Test.assert(WatchState.retryAck(state) == null);
+    state["actions"] = WatchState.acknowledgeAlarm(state, "a1", now, true);
+    Test.assertEqual("a1", WatchState.retryAck(state)["alarm_id"]);
+    state["actions"]["pending"].add({"v" => 1, "type" => "alarm_ack", "source" => "sensor-1",
+        "alarm_id" => "a0", "t_ms" => now});
+    var seen = {};
+    for (var i = 0; i < 2; i += 1) {
+        applyNextAlarmSnapshot(state, message, now);
+        seen[WatchState.retryAck(state)["alarm_id"]] = true;
+    }
+    Test.assert(seen.hasKey("a0") && seen.hasKey("a1"));
+    message["ack_ids"] = ["a0", "a1"];
+    applyNextAlarmSnapshot(state, message, now);
+    Test.assert(WatchState.retryAck(state) == null);
+    return true;
+}

@@ -125,12 +125,25 @@ class GlucoApp extends Application.AppBase {
 
 (:background)
 class GlucoLinkService extends System.ServiceDelegate {
+    private var _sender;
+
     function initialize() {
         ServiceDelegate.initialize();
     }
 
     function onPhoneAppMessage(message as Communications.PhoneAppMessage) as Void {
         WatchState.receive(message.data, WatchState.BACKGROUND);
+        // W10: an acknowledgement is retried until the phone confirms it, also while the app is closed.
+        var ack = WatchState.demoEnabled() ? null : WatchState.retryAck(WatchState.load());
+        if (ack != null) {
+            _sender = new LinkSender();
+            _sender.whenDone(method(:finish));
+            if (_sender.send(ack)) { return; }
+        }
+        finish();
+    }
+
+    function finish() as Void {
         Background.exit(null);
     }
 }

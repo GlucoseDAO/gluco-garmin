@@ -12,8 +12,10 @@ module Outbound {
     }
 }
 
+(:background)
 class LinkSender extends Communications.ConnectionListener {
     private var _busy = false;
+    private var _done = null;
     private var _requestInFlight = false;
     private var _requestFailed = false;
 
@@ -36,13 +38,20 @@ class LinkSender extends Communications.ConnectionListener {
         }
     }
 
+    // Called once the send in flight has completed or failed.
+    function whenDone(callback) {
+        _done = callback;
+    }
+
     function onComplete() as Void {
         _busy = false;
+        if (_done != null) { _done.invoke(); }
     }
 
     function onError() as Void {
         _requestFailed = _requestFailed || _requestInFlight;
         _busy = false;
+        if (_done != null) { _done.invoke(); }
     }
 
     function takeRequestFailure() {

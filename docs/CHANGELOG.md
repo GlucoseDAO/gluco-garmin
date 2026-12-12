@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- Acknowledgements are retried while the app is closed (RM8, W10). The background service that takes the
+  phone's snapshots now resends one pending acknowledgement each time, in turn, and exits when the send has
+  finished; before, they went out only while the app was on screen. The SDK documents Communications for
+  background services. A test covers the turn-taking (mutation-checked); 16/16 passed on all six simulators.
+  Not seen running: leaving the app ends the simulator's session before a second message can be sent, so it
+  is on RM6's hardware list.
 - Alarm state in storage is bounded (RM9). The alarm history and the map of alarms already prompted keep
   the 16 newest IDs, room for the spec's eight receipts, the current alarm and those pending; an ID the
   phone lists again in `ack_ids` counts as new, so the receipts the phone still sends are kept. Pending

@@ -10,13 +10,8 @@ cited line was checked against the source before it was written here.
 
 **State:** waits until 2026-12-19, to ask the owner whether it ran on a watch. **Owner:** the owner. Sideload, with GlucoPhone
 full-v0.1.29 or later on the phone (its Garmin bridge) and Garmin Connect Mobile, then what `README.md` lists for hardware: millisecond Longs
-through native dictionaries, snapshot order and alarm receipts across source switches and restarts.
-
-## RM8 — Acknowledgements retried while the app is closed (W10)
-
-**State:** unattended. **Owner:** lead. `GlucoApp.tick` (`source/watch/GlucoApp.mc:79`) sends pending
-`alarm_ack`s only while the view is shown and demo is off, so an acknowledgement waits until the app is
-next opened. W10: kept until the phone confirms it.
+through native dictionaries, snapshot order and alarm receipts across source switches and restarts, and an
+acknowledgement resent by the background service with the app closed (RM8; not reachable in the simulator).
 
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
@@ -27,7 +22,7 @@ show it; a compact marker where text does not fit (`AlarmLogic.labels` gives the
 ## RM11 — Demo on by default on a fresh install (W4, W11)
 
 **State:** unattended. **Owner:** lead. `demoEnabled()` reads true until the user chooses phone data
-(`source/shared/WatchState.mc:232`), and `README.md` says so on purpose. W11 asks for an explicit
+(`source/shared/WatchState.mc:241`), and `README.md` says so on purpose. W11 asks for an explicit
 demo; the Wear OS app's behaviour is read first, and a difference either fixed here or proposed to the
 Android repository's lead as a spec change.
 

@@ -1,6 +1,7 @@
 import Toybox.Lang;
 
 // Schema checks for watch-to-phone dictionaries. Advertising a stream is separate.
+(:background)
 module WatchMessageRules {
     function valid(message) {
         if (!(message instanceof Lang.Dictionary) ||
