@@ -8,57 +8,57 @@ cited line was checked against the source before it was written here.
 
 ## RM5 — Clipped text on every surface
 
-State: unattended. Owner: lead. Screenshots of all six targets are in `README.md`. Still to check: the
+**State:** unattended. **Owner:** lead. Screenshots of all six targets are in `README.md`. Still to check: the
 glance on the five larger targets, the field in smaller activity layouts (two and three fields), and an
 active alarm in the full app, for clipped unit, age and alarm text.
 
 ## RM6 — On a watch
 
-State: after RM5. Owner: the owner. Sideload, then what `README.md` lists for hardware: millisecond Longs
+**State:** after RM5. **Owner:** the owner. Sideload, then what `README.md` lists for hardware: millisecond Longs
 through native dictionaries, snapshot order and alarm receipts across source switches and restarts.
 
 ## RM7 — GlucoPhone's Garmin adapter
 
-State: built in the Android repository by its lead. Owner: glucowatch/lead. This seat
+**State:** urgent: the owner, 2026-12-12, wants Garmin in GlucoPhone's next full release; built by glucowatch/builder in glucowatch-extra. **Owner:** glucowatch/lead. This seat
 answers questions on `docs/phone-adapter.md` and runs the shared vectors against each spec change.
 
 ## RM8 — Acknowledgements retried while the app is closed (W10)
 
-State: unattended. Owner: lead. `GlucoApp.tick` (`source/watch/GlucoApp.mc:78`) sends pending
+**State:** unattended. **Owner:** lead. `GlucoApp.tick` (`source/watch/GlucoApp.mc:78`) sends pending
 `alarm_ack`s only while the view is shown and demo is off, so an acknowledgement waits until the app is
 next opened. W10: kept until the phone confirms it.
 
 ## RM9 — Bounded alarm state in storage (W9, W10)
 
-State: unattended. Owner: lead. The `prompted` map (`source/shared/WatchState.mc:173-180`) and the alarm
+**State:** unattended. **Owner:** lead. The `prompted` map (`source/shared/WatchState.mc:173-180`) and the alarm
 history (`recordSnapshot`, `:116-134`) are never pruned. Keep the newest few IDs, at least the spec's
 eight receipts.
 
 ## RM10 — Alarm shown on two-row glances and narrow fields (W9)
 
-State: unattended, after RM5. Owner: lead. The glance draws the alarm label only with three rows
+**State:** unattended, after RM5. **Owner:** lead. The glance draws the alarm label only with three rows
 (`source/watch/GlucoView.mc:132`), the field likewise (`source/field/GlucoFieldApp.mc:104-109`). W9 says
 show it; a compact marker where text does not fit.
 
 ## RM11 — Demo on by default on a fresh install (W4, W11)
 
-State: unattended. Owner: lead. `demoEnabled()` reads true until the user chooses phone data
+**State:** unattended. **Owner:** lead. `demoEnabled()` reads true until the user chooses phone data
 (`source/shared/WatchState.mc:195`), and `README.md` says so on purpose. W11 asks for an explicit
 demo; the Wear OS app's behaviour is read first, and a difference either fixed here or proposed to the
 Android repository's lead as a spec change.
 
 ## RM12 — Acknowledgements and alarm IDs scoped to the pairing (W10)
 
-State: unattended. Owner: lead. The spec scopes them to the pairing (`docs/WATCH_LINK.md`, under
+**State:** unattended. **Owner:** lead. The spec scopes them to the pairing (`docs/WATCH_LINK.md`, under
 `ack_ids`); nothing in `source/` names one. On Connect IQ the app's storage belongs to one watch and the
 phone app it talks to; write down whether that is the pairing, or what clears the state on a new phone.
 
 ## RM13 — Watch app: unit beside the value (W6)
 
-State: unattended, after RM5. Owner: lead. The app draws the unit on the age line
+**State:** unattended, after RM5. **Owner:** lead. The app draws the unit on the age line
 (`source/watch/GlucoView.mc:61-62`); W6 says next to the reading.
 
 ## RM14 — Optional light palette (W7)
 
-State: waits until a light surface is wanted. Owner: lead. The spec's light variant is optional and no
+**State:** waits until 2027-03-01, to ask whether a light surface is wanted. **Owner:** lead. The spec's light variant is optional and no
 surface here is light.
