@@ -120,20 +120,21 @@ class GlucoField extends WatchUi.DataField {
         GlucoseDisplay.centered(dc, (width - arrowWidth) / 2, y, font, metric, color);
         GlucoseDisplay.trend(dc, (width + metricWidth) / 2, y, 10, reading["trend"], color);
         var alarm = WatchState.currentAlarm(_state, now);
-        if (!threeRows && alarm != null) {
-            // W9 (RM10): two rows show a current alarm in the age's place; a current alarm's reading is fresh.
+        var compact = alarm == null ? null : AlarmLogic.compactLabels(alarm);
+        var alarmY = height * 5 / 6;
+        var alarmRoom = threeRows ? rowWidth(dc, alarmY, fontHeight) : 0;
+        if (alarm != null &&
+            dc.getTextWidthInPixels(compact[compact.size() - 1], font) > alarmRoom) {
+            // W9 (RM10): with no third row, or one the bezel cuts too short for the marker (the bottom
+            // quarters of a four-field layout), a current alarm takes the age's place; its reading is fresh.
             GlucoseDisplay.centered(dc, width / 2, ageY, font,
-                GlucoseDisplay.fitted(dc, font, AlarmLogic.compactLabels(alarm), rowWidth(dc, ageY, fontHeight)),
-                AlarmLogic.color(alarm));
+                GlucoseDisplay.fitted(dc, font, compact, rowWidth(dc, ageY, fontHeight)), AlarmLogic.color(alarm));
             return;
         }
         GlucoseDisplay.centered(dc, width / 2, ageY, font, age, GlucoseLogic.GREY);
-        if (threeRows && alarm != null) {
-            var alarmY = height * 5 / 6;
-            GlucoseDisplay.centered(dc, width / 2, alarmY, font,
-                GlucoseDisplay.fitted(dc, font, [AlarmLogic.label(alarm, true), AlarmLogic.labels(alarm)[2]],
-                    rowWidth(dc, alarmY, fontHeight)),
-                alarm["level"].equals("urgent") ? GlucoseLogic.RED : GlucoseLogic.ORANGE);
+        if (alarm != null) {
+            GlucoseDisplay.centered(dc, width / 2, alarmY, font, GlucoseDisplay.fitted(dc, font, compact, alarmRoom),
+                AlarmLogic.color(alarm));
         }
     }
 

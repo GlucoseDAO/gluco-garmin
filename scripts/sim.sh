@@ -13,6 +13,7 @@ if [[ ${1:-} == --help ]]; then
     printf '(Return is the select button; needs xdotool).\n'
     printf 'CIQ_GLANCE=1 opens the glance, CIQ_GLANCE=0 the full app (the simulator setting Glance Launch Mode).\n'
     printf 'CIQ_AFTER="KEY ..." presses keys the same way after the message.\n'
+    printf 'CIQ_CLICKS="X,Y key:NAME ..." clicks those window points or presses keys after that, 2 s apart (the Data Fields menu).\n'
     printf 'CIQ_FRESH=1 clears the simulator'"'"'s stored app state first (all apps), so the app waits for phone data and no alarm is kept.\n'
     exit 0
 fi
@@ -72,6 +73,20 @@ send_phone_message() {
     sleep 8
 }
 
+# Click each X,Y in $1 (window coordinates), or press each key:NAME, in turn, 2 s apart: the simulator's menus.
+click_at() {
+    local point
+    need xdotool
+    for point in $1; do
+        if [[ $point == key:* ]]; then
+            xdotool key "${point#key:}"
+        else
+            xdotool mousemove "${point%,*}" "${point#*,}" click 1
+        fi
+        sleep 2
+    done
+}
+
 # Press each xdotool key in $1 in turn.
 press() {
     local key
@@ -119,8 +134,9 @@ for ((attempt = 0; attempt < 45; attempt++)); do
             send_phone_message "$CIQ_MESSAGE"
         fi
         [[ -z ${CIQ_AFTER:-} ]] || press "$CIQ_AFTER"
+        [[ -z ${CIQ_CLICKS:-} ]] || click_at "$CIQ_CLICKS"
         sleep 1
-        "${capture[@]}" -window "$window_id" "$shot"
+        if [[ ${CIQ_SCREEN:-} == 1 ]]; then "${capture[@]}" -window root "$shot"; else "${capture[@]}" -window "$window_id" "$shot"; fi
         printf 'Saved %s\n' "$shot"
         exit 0
     fi

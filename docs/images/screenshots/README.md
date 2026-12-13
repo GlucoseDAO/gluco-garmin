@@ -53,7 +53,19 @@ CIQ_KEY_DELAY=6 CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return Return Down Ret
 Two Returns close the dialogs, the third opens the menu, and Down and Return pick "Start demo". On the Venu 3
 and vívoactive 5 the menu opens but a key does not pick an item, which takes a tap, so their app captures
 show the synthetic phone message instead (`CIQ_KEYS="Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json`).
-The acknowledged alarm is taken on a button watch with:
+The data field in a multi-field layout goes through the simulator's Data Fields > Layout menu, which fills
+every slot with the field: `CIQ_CLICKS` clicks window points, or presses `key:NAME`, after the message, and
+`CIQ_SCREEN=1` captures the whole screen instead of the window (the menu opens in a window of its own):
+
+```bash
+CIQ_FRESH=1 CIQ_DISMISS=1 CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json \
+    CIQ_CLICKS="250,12 key:Down key:Right 440,212" \
+    ./scripts/sim.sh "$CIQ_SDK" fenix7 bin/gluco-field-fenix7.prg docs/images/screenshots/fenix7-field-four.jpg
+```
+
+Data Fields sits at 250,12 in the window; Down and Right open its Layout list, whose entries sit 25 px apart
+from "2 Fields" at 440,62 ("3 Fields A" 87, "B" 112, "C" 137, "4 Fields A" 162, "B" 187, "C" 212, "5 Fields"
+237, "6 Fields" 262). The acknowledged alarm is taken on a button watch with:
 
 ```bash
 CIQ_KEY_DELAY=6 CIQ_FRESH=1 CIQ_GLANCE=0 CIQ_KEYS="Return Return" CIQ_MESSAGE=docs/images/screenshots/snapshot-high.json \

@@ -26,11 +26,10 @@ phone shown, an acknowledgement received by it; a step short of RM6, not a subst
 **State:** waits until 2027-03-01, to ask whether a light surface is wanted. **Owner:** lead. The spec's light variant is optional and no
 surface here is light.
 
-## RM15 — Data field in multi-field layouts, on screen
+## RM15 — Acknowledging an alarm on the touch watches, on screen
 
-**State:** unattended. **Owner:** lead. RM5 fitted each field line to the round screen by the field's place,
-read from its obscurity flags, and tested the widths against the layouts in the device profiles
-(`simulator.json`). Still to see on the simulator: the field in the two-, three- and four-field layouts
-(Data Fields menu), and an alarm in a full-screen field after the label steps down; in a two-row field, the alarm in the age's place, and in a one-line field, "High!" after the value (RM10). Also the acknowledgement
-in the full app on the touch watches (Venu 3, vívoactive 5): since RM11 the alarm reaches the Venu 3's screen
-(its labels fit), but Return does not acknowledge it there and a simulator dialog stays over the middle.
+**State:** unattended. **Owner:** lead. The acknowledgement in the full app on the Venu 3 and vívoactive 5: since
+RM11 the alarm reaches their screens (its labels fit), but Return does not acknowledge it there and a simulator
+dialog stays over the middle; a key cannot pick a menu item there either, which takes a tap (`sim.sh` sends keys
+and clicks on the simulator's menus, not on the watch screen). Also still unseen: a two-row field, which none of
+the fēnix 7's nine layouts gives (each slot has three rows or one line).

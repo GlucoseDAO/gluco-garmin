@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- The data field seen in every multi-field layout of the fēnix 7 (RM15): two, three (A, B, C), four (A, B, C),
+  five and six fields, each with the synthetic high reading. Every line fits, and a one-line slot shows
+  "10.5 ↗ High!" (RM10). The bottom quarters of "3 Fields C" and "4 Fields C" cut "High!" at the bezel; there
+  the alarm now takes the age's row, which is wider. `sim.sh` gains `CIQ_CLICKS` (window clicks and
+  `key:NAME` presses on the simulator's menus) and `CIQ_SCREEN=1` (the whole screen); a four-field screenshot is
+  in the README. 18/18 on the fēnix 7, 12 builds.
 - The alarm shows on short glances and fields too (RM10, W9). With room for two rows, a current alarm takes
   the age's row in its colour ("Warning: High", or "High!" where that does not fit); a current alarm's reading
   is at most 10 minutes old. A one-line field puts "High!" after the value where it fits. Before, only a
