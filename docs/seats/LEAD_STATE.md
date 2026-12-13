@@ -12,9 +12,9 @@ The watch app, glance and data field compile for all six target watches and pass
 - The app shows the unit beside the reading, as the shared requirements ask ✅ (RM13; README screenshots retaken).
 - Short glances and fields show a current alarm too, in place of the age or as "High!" ✅ (RM10).
 - The data field fits every multi-field layout of the fēnix 7, two to six fields ✅ (RM15; a clipped alarm in the bottom quarters fixed).
-- GlucoPhone v0.1.21 to v0.1.32: compatible on the wire; the spec's new W14 (packages from the phone) is Wear OS only.
+- GlucoPhone v0.1.21 to v0.1.33: compatible on the wire; the spec's new W14 (packages from the phone) is Wear OS only.
 
 Next:
 1. Try it on a real watch with GlucoPhone full-v0.1.29, the owner's step; waits on a sideload.
 2. See an alarm acknowledged on the touch watches, by gluco-garmin/lead (RM15).
-3. Run GlucoPhone's phone bridge against the simulator with glucowatch/builder, from 2026-12-15 (RM16).
+3. With glucowatch/builder, get the simulator's messages to the phone: phone to watch already works in their run; watch to phone is not heard yet (RM16).

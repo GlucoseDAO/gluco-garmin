@@ -15,12 +15,13 @@ acknowledgement resent by the background service with the app closed (RM8; not r
 
 ## RM16 — Phone bridge against the simulator, tethered
 
-**State:** waits until 2026-12-15, for glucowatch/builder's node and the emulator's adb serial (asked in
-`#glucowatch>gluco-garmin`, 2026-12-12). **Owner:** lead, with glucowatch/builder. GlucoPhone's debuggable full
-build with `files/garmin-tethered` uses Connect IQ's ADB route: `adb forward tcp:7381 tcp:7381` on the
-simulator's host, then the simulator's Connection > Start (Ctrl-F1) with the watch app loaded. A snapshot from the
-phone shown, an acknowledgement received by it; a step short of RM6, not a substitute.
-
+**State:** waits until 2026-12-15, for glucowatch/builder's run with the field PRG (asked in
+`#glucowatch>gluco-garmin`, 649674316). **Owner:** lead, with glucowatch/builder. GlucoPhone 0.1.33 ships the rig,
+`scripts/garmin_sim_check.py` (TETHERED, `adb forward tcp:7381 tcp:7381`, the simulator's adb Connection started
+before the PRG loads). Phone to watch passes on the fr265: four snapshots per app. Watch to phone: the phone's library
+logs the watch's 360-byte request, but no listener is called. The likely cause is `registerForAppEvents` overriding
+the app's listener with the field's on the same device (the SDK's Android page). Loading the field PRG instead
+would tell. Done when an acknowledgement sent in the simulator is received by the phone.
 ## RM14 — Optional light palette (W7)
 
 **State:** waits until 2027-03-01, to ask whether a light surface is wanted. **Owner:** lead. The spec's light variant is optional and no
